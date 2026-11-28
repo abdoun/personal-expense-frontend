@@ -2,86 +2,49 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Expense } from './Expense';
-import { SessionStorageService } from 'ngx-webstorage';
+import { AuthService } from './auth.service';
+import { environment } from '../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ExpensesService {
 
-  constructor(private http: HttpClient, private sessionSt:SessionStorageService) { }
+  constructor(private http: HttpClient, private auth: AuthService) { }
 
-  expensesUrl = 'http://personal-expense.local/expenses/';
+  expensesUrl = `${environment.apiUrl}/expenses/`;
 
   getAllExpenses(): Observable<Expense[]> {
-    const  username = this.sessionSt.retrieve('username');
-    const password = this.sessionSt.retrieve('password');
-    const userId = this.sessionSt.retrieve('userId');
-    const url = `${this.expensesUrl}user/${userId}`;
-
-    return this.http.post<Expense[]>(url, { username , password } );
+    const userId = this.auth.getUserId();
+    return this.http.get<Expense[]>(`${this.expensesUrl}user/${userId}`);
   }
 
   getAllExpensesCount(): Observable<number> {
-    const  username = this.sessionSt.retrieve('username');
-    const password = this.sessionSt.retrieve('password');
-    const userId = this.sessionSt.retrieve('userId');
-    const url = `${this.expensesUrl}user/${userId}/count`;
-
-    return this.http.post<number>(url, { username , password } );
+    const userId = this.auth.getUserId();
+    return this.http.get<number>(`${this.expensesUrl}user/${userId}/count`);
   }
 
   getAllExpensesByCategoryCount(id: number): Observable<number> {
-    const  username = this.sessionSt.retrieve('username');
-    const password = this.sessionSt.retrieve('password');
-    const url = `${this.expensesUrl}category/${id}/count`;
-
-    return this.http.post<number>(url, { username , password } );
+    return this.http.get<number>(`${this.expensesUrl}category/${id}/count`);
   }
 
   getExpensesByCategoryId(id: number): Observable<Expense[]> {
-    const url = `${this.expensesUrl}category/${id}`;
-    const  username = this.sessionSt.retrieve('username');
-    const password = this.sessionSt.retrieve('password');
-
-    return this.http.post<Expense[]>(url, {username, password});
+    return this.http.get<Expense[]>(`${this.expensesUrl}category/${id}`);
   }
 
   showExpense(id: number): Observable<Expense> {
-    const url = `${this.expensesUrl}${id}`;
-    const username = this.sessionSt.retrieve('username');
-    const password = this.sessionSt.retrieve('password');
-
-    return this.http.post<Expense>(url, {username, password});
+    return this.http.get<Expense>(`${this.expensesUrl}${id}`);
   }
 
-  updateExpense(id: number, qty: number, category: number, date_time: Date, notes: string) {
-    const url = `${this.expensesUrl}update/${id}`;
-    const username = this.sessionSt.retrieve('username');
-    const password = this.sessionSt.retrieve('password');
-
-    return this.http.patch<number>(url,{username, password, qty, category, date_time, notes});
+  updateExpense(id: number, qty: number, category: number, date_time: string, notes: string): Observable<number> {
+    return this.http.patch<number>(`${this.expensesUrl}update/${id}`, { qty, category, date_time, notes });
   }
 
-  addExpense(qty: number, category: number, date_time: Date, notes: string) {
-    const url = `${this.expensesUrl}add`;
-    const username = this.sessionSt.retrieve('username');
-    const password = this.sessionSt.retrieve('password');
-    
-    return this.http.post<number>(url,{username, password, qty, category, date_time, notes});
-
+  addExpense(qty: number, category: number, date_time: string, notes: string): Observable<number> {
+    return this.http.post<number>(`${this.expensesUrl}add`, { qty, category, date_time, notes });
   }
 
   deleteExpense(id: number): Observable<string> {
-    const url = `${this.expensesUrl}delete/${id}`;
-    const username = this.sessionSt.retrieve('username');
-    const password = this.sessionSt.retrieve('password');
-    return this.http.delete<string>(url,{
-      headers: {},
-      params: {
-          'username': username,
-          'password': password
-      }
-  });
+    return this.http.delete<string>(`${this.expensesUrl}delete/${id}`);
   }
 }

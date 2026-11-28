@@ -1,10 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { User } from '../User';
 import { Category } from '../Category';
 import { Router } from '@angular/router';
 import { UsersService } from '../users.service';
 import { CategoriesService } from '../categories.service';
-import { SessionStorageService } from 'ngx-webstorage';
+import { AuthService } from '../auth.service';
 import { FormGroup, FormControl} from '@angular/forms';
 
 //import { $ } from 'protractor';
@@ -12,6 +12,8 @@ import { FormGroup, FormControl} from '@angular/forms';
 declare var $: any;
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-categories',
   templateUrl: './categories.component.html',
   styleUrls: ['./categories.component.css']
@@ -26,12 +28,12 @@ export class CategoriesComponent implements OnInit {
     notes: new FormControl('')
   });
   msg: string = '';
-  //loading : string = '<div class="text-center"><div class="spinner-border" role="status"><span class="sr-only">Loading...</span></div></div>';
+  //loading : string = '<div class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div></div>';
 
   constructor(private categoriesService: CategoriesService,
     private router: Router,
      private usersService: UsersService, 
-     private sessionSt:SessionStorageService) { }
+     private auth: AuthService) { }
 
      getCategories(): void {
       this.categoriesService.getCategories()
@@ -50,7 +52,7 @@ export class CategoriesComponent implements OnInit {
     }
 
     async deleteCategory(id: number) {
-      $('#deleteButton-' + id).html('<div class="text-center"><div class="spinner-border" role="status"><span class="sr-only">Loading...</span></div></div>');
+      $('#deleteButton-' + id).html('<div class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div></div>');
       this.categoriesService.deleteCategory(id).subscribe(result => this.msg = result);
       await this.delay(3000);
       $('#deleteButton-' + id).html('Delete');
@@ -58,7 +60,7 @@ export class CategoriesComponent implements OnInit {
     }
 
     async editCategory(id:number) {
-      $('#loading').html('<div class="text-center"><div class="spinner-border" role="status"><span class="sr-only">Loading...</span></div></div>');      this.msg = '';
+      $('#loading').html('<div class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div></div>');      this.msg = '';
       this.msg = '';
       this.editCategoryForm.setValue({name: '', notes: ''});      
       this.categoriesService.showCategory(id).subscribe(category => this.category = category);
@@ -68,7 +70,7 @@ export class CategoriesComponent implements OnInit {
     }
 
     addCategory() {
-      $('#loading').html('<div class="text-center"><div class="spinner-border" role="status"><span class="sr-only">Loading...</span></div></div>');      this.msg = '';
+      $('#loading').html('<div class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div></div>');      this.msg = '';
       this.msg = '';
       this.category = null;
       this.editCategoryForm.setValue({name: '', notes: ''});
@@ -78,7 +80,7 @@ export class CategoriesComponent implements OnInit {
     async onSubmit() {
       this.msg = '';
       if (this.editCategoryForm.valid) {
-        $('#loading').html('<div class="text-center"><div class="spinner-border" role="status"><span class="sr-only">Loading...</span></div></div>');
+        $('#loading').html('<div class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div></div>');
         let categoryId = 0;
         if(this.category !== null) {
           this.categoriesService.updateCategory(this.category.id,this.editCategoryForm.value.name,this.editCategoryForm.value.notes)
@@ -100,8 +102,8 @@ export class CategoriesComponent implements OnInit {
     
 
   ngOnInit(): void {
-    if(this.sessionSt.retrieve('userId')) {
-      this.usersService.showUser(this.sessionSt.retrieve('userId')).subscribe(user => this.user = user);
+    if(this.auth.getToken()) {
+      this.usersService.showUser(this.auth.getUserId()).subscribe(user => this.user = user);
       this.getCategories();
     } else {
       this.router.navigate(['/userarea']);

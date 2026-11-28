@@ -1,11 +1,9 @@
-import { BrowserDynamicTestingModule } from '@angular/platform-browser-dynamic/testing';
-
 export interface Expense {
     id: number;
     qty: number;
-    date_time: Date;
+    date_time: string;
     notes: string;
     user: number;
-    category: string;
+    category: number;
   }
   

@@ -1,8 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ExpensesService } from '../expenses.service';
 import { Expense } from '../Expense';
-import { SessionStorageService } from 'ngx-webstorage';
+import { AuthService } from '../auth.service';
 import { UsersService } from '../users.service';
 import { User } from '../User';
 import { Category } from '../Category';
@@ -14,6 +14,8 @@ import { CategoriesService } from '../categories.service';
 declare var $: any;
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-expenses',
   templateUrl: './expenses.component.html',
   styleUrls: ['./expenses.component.css']
@@ -40,7 +42,7 @@ export class ExpensesComponent implements OnInit {
   constructor(private route: ActivatedRoute,
     private router: Router,
     private expensesService: ExpensesService, 
-    private sessionSt:SessionStorageService,
+    private auth: AuthService,
     private usersService: UsersService,
     private categoriesService: CategoriesService) { }
 
@@ -62,7 +64,7 @@ export class ExpensesComponent implements OnInit {
   }
 
   async deleteExpense(id: number) {
-    $('#deleteButton-' + id).html('<div class="text-center"><div class="spinner-border" role="status"><span class="sr-only">Loading...</span></div></div>');
+    $('#deleteButton-' + id).html('<div class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div></div>');
     this.expensesService.deleteExpense(id).subscribe(result => this.msg = result);
     await this.delay(3000);
     $('#deleteButton-' + id).html('Delete');
@@ -70,7 +72,7 @@ export class ExpensesComponent implements OnInit {
   }
 
   async editExpense(id:number) {
-    $('#loading').html('<div class="text-center"><div class="spinner-border" role="status"><span class="sr-only">Loading...</span></div></div>');      this.msg = '';
+    $('#loading').html('<div class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div></div>');      this.msg = '';
     this.msg = '';
     this.expensesService.showExpense(id).subscribe(expense => this.expense = expense);
     await this.delay(2000);
@@ -81,7 +83,7 @@ export class ExpensesComponent implements OnInit {
   }
 
   addExpense() {
-      $('#loading').html('<div class="text-center"><div class="spinner-border" role="status"><span class="sr-only">Loading...</span></div></div>');
+      $('#loading').html('<div class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div></div>');
       this.msg = '';
       this.expense = null;      
       this.editExpenseForm.setValue({qty: 0, notes: '', category: 1, date_time: new Date().toDateString()});
@@ -91,7 +93,7 @@ export class ExpensesComponent implements OnInit {
     async onSubmit() {
       this.msg = '';
       if (this.editExpenseForm.valid) {
-        $('#loading').html('<div class="text-center"><div class="spinner-border" role="status"><span class="sr-only">Loading...</span></div></div>');
+        $('#loading').html('<div class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div></div>');
         let expenseId = 0;
         if(this.expense !== null) {
           this.expensesService.updateExpense(this.expense.id,
@@ -119,8 +121,8 @@ export class ExpensesComponent implements OnInit {
     }
 
   ngOnInit(): void {
-    if(this.sessionSt.retrieve('userId')) {
-      this.usersService.showUser(this.sessionSt.retrieve('userId')).subscribe(user => this.user = user);
+    if(this.auth.getToken()) {
+      this.usersService.showUser(this.auth.getUserId()).subscribe(user => this.user = user);
       this.categoryId = +this.route.snapshot.paramMap.get('categoryId');
       this.getCategories();
       if(this.categoryId == 0) {

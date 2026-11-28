@@ -1,0 +1,10 @@
+{
+  "/api": {
+    "target": "http://personal-expense.local",
+    "pathRewrite": {
+      "^/api": ""
+    },
+    "secure": false,
+    "changeOrigin": true
+  }
+}
