@@ -4,7 +4,7 @@
 
 <div [ngClass] = "msg !='' ? 'alert alert-danger' : '' ">{{msg}}</div>
 
-<form [formGroup]="loginform" (ngSubmit)="onSubmit()" *ngIf="!user">
+<form [formGroup]="loginform" (ngSubmit)="onSubmit()" *ngIf="!user && !showSignup">
   <div id="loading"></div>
     <div class="row mb-3">
       <label for="username" class="col-sm-3 col-form-label">Username:</label>
@@ -21,7 +21,43 @@
     <div class="mb-3">
       <div class="offset-sm-3 col-sm-6">
         <button type="submit" class="btn btn-primary" [disabled]="!loginform.valid">Login</button>
+        <button type="button" class="btn btn-link" (click)="toggleSignup()">Create an account</button>
       </div>
     </div>
-    
+
+  </form>
+
+<form [formGroup]="signupForm" (ngSubmit)="onSignUp()" *ngIf="!user && showSignup">
+  <div id="loading"></div>
+    <div class="row mb-3">
+      <label for="signup-username" class="col-sm-3 col-form-label">Username:</label>
+      <div class="col-sm-9 col-md-6">
+        <input type="text" class="form-control" formControlName="username" placeholder="Username" required>
+      </div>
+    </div>
+    <div class="row mb-3">
+      <label for="signup-email" class="col-sm-3 col-form-label">Email:</label>
+      <div class="col-sm-9 col-md-6">
+        <input type="email" class="form-control" formControlName="email" placeholder="Email" required>
+      </div>
+    </div>
+    <div class="row mb-3">
+      <label for="signup-password" class="col-sm-3 col-form-label">Password:</label>
+      <div class="col-sm-9 col-md-6">
+        <input type="password" class="form-control" formControlName="password" placeholder="Password" required>
+      </div>
+    </div>
+    <div class="row mb-3">
+      <label for="signup-notes" class="col-sm-3 col-form-label">Notes:</label>
+      <div class="col-sm-9 col-md-6">
+        <input type="text" class="form-control" formControlName="notes" placeholder="Notes (optional)">
+      </div>
+    </div>
+    <div class="mb-3">
+      <div class="offset-sm-3 col-sm-6">
+        <button type="submit" class="btn btn-primary" [disabled]="!signupForm.valid">Sign up</button>
+        <button type="button" class="btn btn-link" (click)="toggleSignup()">Back to login</button>
+      </div>
+    </div>
+
   </form>

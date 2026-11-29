@@ -20,6 +20,7 @@ describe('UserareaComponent', () => {
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();
 
+    TestBed.inject(AuthService).clear();
     fixture = TestBed.createComponent(UserareaComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -45,5 +46,28 @@ describe('UserareaComponent', () => {
     savedFixture.detectChanges();
 
     expect(savedFixture.componentInstance.user).toBeTruthy();
+  });
+
+  it('should sign up and immediately sign in the new user', () => {
+    const httpMock = TestBed.inject(HttpTestingController);
+
+    component.toggleSignup();
+    component.signupForm.setValue({ username: 'newuser', password: 'pass', email: 'new@example.com', notes: '' });
+    component.onSignUp();
+
+    const signup = httpMock.expectOne('/api/users/signup');
+    expect(signup.request.method).toBe('POST');
+    expect(signup.request.body).toEqual({ username: 'newuser', password: 'pass', email: 'new@example.com', notes: '' });
+    signup.flush({ id: 9 }, { status: 201, statusText: 'Created' });
+
+    const signin = httpMock.expectOne('/api/users/signin');
+    const payload = btoa(JSON.stringify({ sub: 9 })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    signin.flush({ token: `header.${payload}.signature`, expires_in: 3600 });
+
+    const user = httpMock.expectOne('/api/users/9');
+    user.flush({ id: 9, username: 'newuser', active: true, email: 'new@example.com', notes: '', categories: [] });
+
+    expect(component.user).toBeTruthy();
+    expect(component.showSignup).toBe(false);
   });
 });

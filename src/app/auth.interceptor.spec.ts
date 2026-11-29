@@ -44,6 +44,15 @@ describe('AuthInterceptor', () => {
     request.flush({ token: tokenFor(1), expires_in: 3600 });
   });
 
+  it('should not attach a token to the signup request', () => {
+    auth.storeToken(tokenFor(1));
+    http.post('/api/users/signup', { username: 'u', password: 'p', email: 'e' }).subscribe();
+
+    const request = httpMock.expectOne('/api/users/signup');
+    expect(request.request.headers.has('Authorization')).toBe(false);
+    request.flush({ id: 2 }, { status: 201, statusText: 'Created' });
+  });
+
   it('should clear credentials and redirect on 401', () => {
     const router = TestBed.inject(Router);
     const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);

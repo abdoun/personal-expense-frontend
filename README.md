@@ -71,4 +71,6 @@ To bake a different API base path into the build, use `--build-arg API_URL=/api`
 
 ## Authentication
 
-Signing in stores the JWT in session storage. An HTTP interceptor adds `Authorization: Bearer <token>` to every API request; a 401 clears the session and redirects to the sign-in page.
+The sign-in page also offers **Create an account**, which calls `POST /users/signup` with `username`, `password`, `email` and optional `notes`, then signs the new user in automatically.
+
+Signing in stores the JWT in session storage. An HTTP interceptor adds `Authorization: Bearer <token>` to every API request except `/users/signin` and `/users/signup`; a 401 clears the session and redirects to the sign-in page.

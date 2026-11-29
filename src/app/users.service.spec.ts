@@ -37,6 +37,23 @@ describe('UsersService', () => {
     request.flush([]);
   });
 
+  it('should create a user with signup', () => {
+    let id = 0;
+    service.signUp('newuser', 'pass', 'new@example.com', 'hello').subscribe(response => id = response.id);
+
+    const request = httpMock.expectOne('/api/users/signup');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({
+      username: 'newuser',
+      password: 'pass',
+      email: 'new@example.com',
+      notes: 'hello'
+    });
+    request.flush({ id: 7 }, { status: 201, statusText: 'Created' });
+
+    expect(id).toBe(7);
+  });
+
   it('should fetch a single user with GET', () => {
     service.showUser(7).subscribe();
 

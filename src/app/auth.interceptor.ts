@@ -8,15 +8,16 @@ import { AuthService } from './auth.service';
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  const isSignIn = request.url === `${environment.apiUrl}/users/signin`;
+  const isPublic = request.url === `${environment.apiUrl}/users/signin`
+    || request.url === `${environment.apiUrl}/users/signup`;
   const token = auth.getToken();
-  const authRequest = token && !isSignIn
+  const authRequest = token && !isPublic
     ? request.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
     : request;
 
   return next(authRequest).pipe(
     catchError((error: HttpErrorResponse) => {
-      if (error.status === 401 && !isSignIn) {
+      if (error.status === 401 && !isPublic) {
         auth.clear();
         router.navigate(['/userarea']);
       }
