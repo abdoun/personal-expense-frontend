@@ -10,6 +10,8 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { provideNgxWebstorage, withSessionStorage } from 'ngx-webstorage';
 import { ExpensesComponent } from './expenses/expenses.component';
 import { authInterceptor } from './auth.interceptor';
+import { HomeComponent } from './home/home.component';
+import { ContactComponent } from './contact/contact.component';
 
 @NgModule({
   declarations: [
@@ -17,7 +19,9 @@ import { authInterceptor } from './auth.interceptor';
     CategoriesComponent,
     UserDetailComponent,
     UserareaComponent,
-    ExpensesComponent
+    ExpensesComponent,
+    HomeComponent,
+    ContactComponent
   ],
   imports: [
     BrowserModule,

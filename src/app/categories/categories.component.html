@@ -63,7 +63,7 @@
       </div>
       <div class="modal-body" id="modal-body-edit">
         <div id="loading">...</div>
-        <div [ngClass] = "msg !='' ? 'alert alert-danger' : '' ">{{msg}}</div>
+        <div [ngClass] = "msg !='' ? (success ? 'alert alert-success' : 'alert alert-danger') : '' ">{{msg}}</div>
         <form [formGroup]="editCategoryForm" (ngSubmit)="onSubmit()">
           <div class="row mb-3">
             <label for="name" class="col-sm-3 col-form-label">name:</label>

@@ -28,6 +28,7 @@ export class CategoriesComponent implements OnInit {
     notes: new FormControl('')
   });
   msg: string = '';
+  success = false;
   //loading : string = '<div class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div></div>';
 
   constructor(private categoriesService: CategoriesService,
@@ -79,6 +80,7 @@ export class CategoriesComponent implements OnInit {
 
     async onSubmit() {
       this.msg = '';
+      this.success = false;
       if (this.editCategoryForm.valid) {
         $('#loading').html('<div class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div></div>');
         let categoryId = 0;
@@ -93,7 +95,8 @@ export class CategoriesComponent implements OnInit {
         await this.delay(3000);
         $('#loading').html('');
         if(categoryId > 0) {
-          this.msg ='it is updated';        
+          this.msg ='it is updated';
+          this.success = true;
         } else {
           this.msg = 'sorry, the update was not successful!';
         }

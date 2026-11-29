@@ -24,4 +24,20 @@ describe('CategoriesComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should show a green alert after a successful update', () => {
+    component.msg = 'it is updated';
+    component.success = true;
+    fixture.detectChanges();
+    const alert = (fixture.nativeElement as HTMLElement).querySelector('.alert');
+    expect(alert?.className).toContain('alert-success');
+  });
+
+  it('should show a red alert on failure', () => {
+    component.msg = 'sorry, the update was not successful!';
+    component.success = false;
+    fixture.detectChanges();
+    const alert = (fixture.nativeElement as HTMLElement).querySelector('.alert');
+    expect(alert?.className).toContain('alert-danger');
+  });
 });

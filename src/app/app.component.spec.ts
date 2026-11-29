@@ -30,6 +30,8 @@ describe('AppComponent', () => {
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.navbar-brand')?.textContent).toContain('Personal Expense');
+    expect(compiled.querySelector('.navbar-brand svg')).toBeTruthy();
+    expect(compiled.querySelector('.navbar-brand .badge')?.textContent).toContain('Demo version');
   });
 
   it('should show Login and Sign up when logged out', async () => {

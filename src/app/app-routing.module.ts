@@ -3,9 +3,13 @@ import { Routes, RouterModule } from '@angular/router';
 import { CategoriesComponent } from './categories/categories.component';
 import { UserareaComponent } from './userarea/userarea.component';
 import { ExpensesComponent } from './expenses/expenses.component';
+import { HomeComponent } from './home/home.component';
+import { ContactComponent } from './contact/contact.component';
 
 
 const routes: Routes = [
+  { path: '', component: HomeComponent },
+  { path: 'contact', component: ContactComponent },
   { path: 'categories', component: CategoriesComponent },
   { path: 'userarea', component: UserareaComponent },
   { path: 'signup', component: UserareaComponent },
