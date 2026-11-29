@@ -74,4 +74,4 @@ To bake a different API base path into the build, use `--build-arg API_URL=/api`
 
 Open `/signup` directly, or use **Create an account** on the sign-in page at `/userarea`. It calls `POST /users/signup` with `username`, `password`, `email` and optional `notes`, then signs the new user in automatically.
 
-Signing in stores the JWT in session storage. An HTTP interceptor adds `Authorization: Bearer <token>` to every API request except `/users/signin` and `/users/signup`; a 401 clears the session and redirects to the sign-in page.
+When signed in, **Account settings** on `/userarea` allows changing the password (`PATCH /users/password`) and deleting the account (`DELETE /users/{id}`), both requiring the current password. Signing in stores the JWT in session storage. An HTTP interceptor adds `Authorization: Bearer <token>` to every API request except `/users/signin` and `/users/signup`; a 401 clears the session and redirects to the sign-in page.

@@ -6,6 +6,9 @@ import { SignInResponse } from './SignInResponse';
 import { SignUpResponse } from './SignUpResponse';
 import { environment } from '../environments/environment';
 
+export interface PasswordChangeResponse { id: number; }
+export interface DeleteUserResponse { deleted: number; }
+
 @Injectable({
   providedIn: 'root'
 })
@@ -30,5 +33,16 @@ export class UsersService {
 
   signUp(username: string, password: string, email: string, notes?: string): Observable<SignUpResponse> {
     return this.http.post<SignUpResponse>(`${this.usersUrl}signup`, { username, password, email, notes: notes ?? null });
+  }
+
+  changePassword(currentPassword: string, newPassword: string): Observable<PasswordChangeResponse> {
+    return this.http.patch<PasswordChangeResponse>(`${this.usersUrl}password`, {
+      current_password: currentPassword,
+      new_password: newPassword
+    });
+  }
+
+  deleteAccount(id: number, password: string): Observable<DeleteUserResponse> {
+    return this.http.request<DeleteUserResponse>('DELETE', `${this.usersUrl}${id}`, { body: { password } });
   }
 }

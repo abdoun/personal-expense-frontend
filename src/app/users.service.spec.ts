@@ -54,6 +54,30 @@ describe('UsersService', () => {
     expect(id).toBe(7);
   });
 
+  it('should change the password with PATCH', () => {
+    let id = 0;
+    service.changePassword('old', 'new').subscribe(response => id = response.id);
+
+    const request = httpMock.expectOne('/api/users/password');
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.body).toEqual({ current_password: 'old', new_password: 'new' });
+    request.flush({ id: 3 });
+
+    expect(id).toBe(3);
+  });
+
+  it('should delete an account with a password in the request body', () => {
+    let deleted = 0;
+    service.deleteAccount(3, 'secret').subscribe(response => deleted = response.deleted);
+
+    const request = httpMock.expectOne('/api/users/3');
+    expect(request.request.method).toBe('DELETE');
+    expect(request.request.body).toEqual({ password: 'secret' });
+    request.flush({ deleted: 3 });
+
+    expect(deleted).toBe(3);
+  });
+
   it('should fetch a single user with GET', () => {
     service.showUser(7).subscribe();
 

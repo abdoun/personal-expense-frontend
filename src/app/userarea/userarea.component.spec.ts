@@ -70,4 +70,49 @@ describe('UserareaComponent', () => {
     expect(component.user).toBeTruthy();
     expect(component.showSignup).toBe(false);
   });
+
+  it('should change the password of the logged-in user', () => {
+    const auth = TestBed.inject(AuthService);
+    const httpMock = TestBed.inject(HttpTestingController);
+    const payload = btoa(JSON.stringify({ sub: 1 })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    auth.storeToken(`header.${payload}.signature`);
+
+    const fixture = TestBed.createComponent(UserareaComponent);
+    fixture.detectChanges();
+    httpMock.expectOne('/api/users/1').flush({ id: 1, username: 'test', active: true, email: 't@e.st', notes: '', categories: [] });
+
+    fixture.componentInstance.passwordForm.setValue({ current_password: 'old', new_password: 'new' });
+    fixture.componentInstance.onChangePassword();
+
+    const request = httpMock.expectOne('/api/users/password');
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.body).toEqual({ current_password: 'old', new_password: 'new' });
+    request.flush({ id: 1 });
+
+    expect(fixture.componentInstance.accountSuccess).toBe(true);
+    expect(fixture.componentInstance.accountMsg).toContain('updated');
+  });
+
+  it('should delete the account after password confirmation', () => {
+    const auth = TestBed.inject(AuthService);
+    const httpMock = TestBed.inject(HttpTestingController);
+    const payload = btoa(JSON.stringify({ sub: 1 })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    auth.storeToken(`header.${payload}.signature`);
+
+    const fixture = TestBed.createComponent(UserareaComponent);
+    fixture.detectChanges();
+    httpMock.expectOne('/api/users/1').flush({ id: 1, username: 'test', active: true, email: 't@e.st', notes: '', categories: [] });
+
+    fixture.componentInstance.deleteForm.setValue({ password: 'secret' });
+    fixture.componentInstance.onDeleteAccount();
+
+    const request = httpMock.expectOne('/api/users/1');
+    expect(request.request.method).toBe('DELETE');
+    expect(request.request.body).toEqual({ password: 'secret' });
+    request.flush({ deleted: 1 });
+
+    expect(auth.getToken()).toBeNull();
+    expect(fixture.componentInstance.user).toBeFalsy();
+    expect(fixture.componentInstance.success).toBe(true);
+  });
 });

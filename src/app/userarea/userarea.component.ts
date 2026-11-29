@@ -37,6 +37,16 @@ export class UserareaComponent implements OnInit {
   });
   showSignup = false;
   msg: string = '';
+  success = false;
+  passwordForm = new FormGroup({
+    current_password: new FormControl(''),
+    new_password: new FormControl('')
+  });
+  deleteForm = new FormGroup({
+    password: new FormControl('')
+  });
+  accountMsg: string = '';
+  accountSuccess = false;
 
   constructor(private usersService: UsersService,
     private auth: AuthService,
@@ -53,6 +63,7 @@ export class UserareaComponent implements OnInit {
       },
       () => {
         this.msg = failureMsg;
+        this.success = false;
         this.showSignup = false;
         $('#loading').html('');
       }
@@ -62,6 +73,7 @@ export class UserareaComponent implements OnInit {
   onSubmit() {
     if (this.loginform.valid) {
       this.msg = '';
+      this.success = false;
       $('#loading').html('<div class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div></div>');
       this.signIn(this.loginform.value.username, this.loginform.value.password);
     }
@@ -70,6 +82,7 @@ export class UserareaComponent implements OnInit {
   onSignUp() {
     if (this.signupForm.valid) {
       this.msg = '';
+      this.success = false;
       $('#loading').html('<div class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div></div>');
       const value = this.signupForm.value;
       this.usersService.signUp(value.username, value.password, value.email, value.notes).subscribe(
@@ -88,9 +101,53 @@ export class UserareaComponent implements OnInit {
     }
   }
 
+  onChangePassword() {
+    if (this.passwordForm.valid) {
+      this.accountMsg = '';
+      this.accountSuccess = false;
+      const value = this.passwordForm.value;
+      this.usersService.changePassword(value.current_password, value.new_password).subscribe(
+        () => {
+          this.accountMsg = 'Password updated.';
+          this.accountSuccess = true;
+          this.passwordForm.reset({ current_password: '', new_password: '' });
+        },
+        (error: HttpErrorResponse) => {
+          this.accountMsg = error.status === 400 ? 'Current and new password are required.'
+            : error.status === 403 ? 'Current password is not correct.'
+            : 'Could not update the password. Please try again.';
+          this.accountSuccess = false;
+        }
+      );
+    }
+  }
+
+  onDeleteAccount() {
+    if (this.deleteForm.valid) {
+      this.accountMsg = '';
+      this.accountSuccess = false;
+      this.usersService.deleteAccount(this.auth.getUserId(), this.deleteForm.value.password).subscribe(
+        () => {
+          this.auth.clear();
+          this.user = null;
+          this.msg = 'Account deleted.';
+          this.success = true;
+          this.deleteForm.reset({ password: '' });
+        },
+        (error: HttpErrorResponse) => {
+          this.accountMsg = error.status === 400 ? 'Password is required.'
+            : error.status === 403 ? 'Password is not correct, or you can only delete your own account.'
+            : 'Could not delete the account. Please try again.';
+          this.accountSuccess = false;
+        }
+      );
+    }
+  }
+
   toggleSignup() {
     this.showSignup = !this.showSignup;
     this.msg = '';
+    this.success = false;
   }
 
   ngOnInit() {
