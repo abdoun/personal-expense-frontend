@@ -1,0 +1,13 @@
+services:
+  frontend:
+    build: .
+    image: personal-expense-frontend:latest
+    container_name: personal-expense-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    environment:
+      API_UPSTREAM: ${API_UPSTREAM:-http://host.docker.internal}
+      API_HOST: ${API_HOST:-personal-expense.local}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
