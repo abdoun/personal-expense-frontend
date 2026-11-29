@@ -34,6 +34,15 @@ describe('AppComponent', () => {
     expect(compiled.querySelector('.navbar-brand .badge')?.textContent).toContain('Demo version');
   });
 
+  it('should show the author name and website in the footer', async () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const footer = (fixture.nativeElement as HTMLElement).querySelector('footer')?.textContent ?? '';
+    expect(footer).toContain('Abdullah Alaswad');
+    expect(footer).toContain('www.abdullah-alaswad.link');
+  });
+
   it('should show Login and Sign up when logged out', async () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();

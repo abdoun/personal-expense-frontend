@@ -16,6 +16,8 @@ describe('ContactComponent', () => {
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('github.com/abdoun/personal-expense-frontend');
     expect(text).toContain('github.com/abdoun/personal-expense-backend');
+    expect(text).toContain('info@abdullah-alaswad.link');
+    expect(text).toContain('www.abdullah-alaswad.link');
     expect(text).toContain('Privacy notes');
     expect(text).toContain('Do not use real');
   });

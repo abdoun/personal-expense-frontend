@@ -19,6 +19,7 @@ describe('HomeComponent', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('h1')?.textContent).toContain('Personal Expense');
     expect(el.querySelector('a[href*="github.com/abdoun/personal-expense-frontend"]')).toBeTruthy();
+    expect(el.textContent).toContain('exercise in Angular and Symfony');
     expect(el.textContent).toContain('Demo version');
   });
 });
