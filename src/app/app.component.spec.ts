@@ -51,6 +51,8 @@ describe('AppComponent', () => {
       .map(a => a.textContent?.trim());
     expect(links).toContain('Login');
     expect(links).toContain('Sign up');
+    const categoriesIndex = links.indexOf('Categories');
+    expect(links[categoriesIndex + 1]).toBe('Expenses');
   });
 
   it('should hide Sign up when logged in', async () => {
