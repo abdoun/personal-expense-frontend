@@ -8,3 +8,5 @@ services:
       - "${FRONTEND_PORT:?Set FRONTEND_PORT in .env - copy .env.example to .env first}:80"
     environment:
       API_PORT: ${API_PORT:?Set API_PORT in .env - copy .env.example to .env first}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

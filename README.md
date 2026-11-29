@@ -63,10 +63,11 @@ the browser used**, on the backend's published port from `API_PORT` in `.env`
 - `http://<server-ip>:<FRONTEND_PORT>/` → API at `http://<server-ip>:<API_PORT>/`
 - `http://personal-expense.abdullah-alaswad.link:<FRONTEND_PORT>/` → API at `http://personal-expense.abdullah-alaswad.link:<API_PORT>/`
 
-So the browser always calls a same-origin `/api` URL (no CORS issue). Use the
-server's IP or subdomain in the URL — opening it as `localhost` on the server
-itself would proxy back to the container instead of the backend. After changing
-`API_PORT`, recreate with `docker-compose up -d`.
+So the browser always calls a same-origin `/api` URL (no CORS issue). Access via
+the server's IP, subdomain, or `localhost` on the server itself — a dedicated
+nginx server block forwards `localhost`/`127.0.0.1` to the backend through the
+`host.docker.internal` host-gateway alias. After changing `API_PORT`, recreate
+with `docker-compose up -d`.
 To bake a different API base path into the build, use `--build-arg API_URL=/api`.
 
 ## Authentication
