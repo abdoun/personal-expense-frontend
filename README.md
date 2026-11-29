@@ -1,31 +1,68 @@
-# About 
-Dailyexpense is a Frontend Web Application that helps everyone to enter his payments or incomes everyday, and after that he can observe his expenses, and sees some reports and charts, it's simple, at start you just need to register and define your categories like: food, transport, salary, bills, others....., and after that you can enter your expense , select the date and category and how much you pay or have income
-# PersonalExpense
+# Personal Expense Frontend
 
-Angular 9, JQuery, Bootstrap, Awesomefont 4.7
+Dailyexpense is a web app for recording daily payments and incomes, organizing them into categories (food, transport, salary, bills, etc.), and reviewing your expenses.
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 9.1.7.
+It works with the [Personal Expense backend](https://github.com/abdoun/personal-expense-backend), which provides a JWT-protected REST API.
+
+## Stack
+
+- Angular 22, TypeScript 6, RxJS 7
+- Bootstrap 5.3
+- ngx-webstorage 22 (session storage for the JWT)
+
+Node 26 or newer is required.
 
 ## Development server
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
+```sh
+npm install
+npm start
+```
 
-## Code scaffolding
+Open `http://localhost:4200/`. The app reloads when source files change.
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+`proxy.conf.json` forwards `/api/*` to `http://personal-expense.local` (stripping the `/api` prefix), so the dev server works against the backend without CORS issues and SPA routes such as `/categories` are never intercepted. For a production build the API host comes from `src/environments/environment.prod.ts`.
 
 ## Build
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory. Use the `--prod` flag for a production build.
+```sh
+npm run build
+```
 
-## Running unit tests
+Artifacts are written to `dist/personal-expense/`. Use `npm run watch` for development builds.
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+## Unit tests
 
-## Running end-to-end tests
+```sh
+npm test          # watch mode (Vitest)
+npm run test:ci   # single run
+```
 
-Run `ng e2e` to execute the end-to-end tests via [Protractor](http://www.protractortest.org/).
+Tests use Angular's TestBed with the Vitest runner and global HTTP/session providers from `src/test-providers.ts`.
 
-## Further help
+## Docker
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI README](https://github.com/angular/angular-cli/blob/master/README.md).
+Build and run the production image (multi-stage: Node 26 build → Nginx serve):
+
+```sh
+docker compose up -d --build
+```
+
+The app is available at `http://localhost:8080/` (override with `FRONTEND_PORT`).
+Nginx serves the built Angular app and proxies `/api/*` to the backend, so the
+browser never calls a different origin. By default it forwards to
+`http://host.docker.internal` (the Docker host, where the backend listens on
+port 80) with the `Host` header `personal-expense.local`, which the backend's
+Apache vhost requires. Override `API_HOST` if your backend uses a different
+vhost name. Set `API_UPSTREAM` to another URL if the backend runs elsewhere, for
+example:
+
+```sh
+API_UPSTREAM=http://personal-expense-backend-webserver docker compose up -d --build
+```
+
+To bake a different API base path into the build, use `--build-arg API_URL=/api`.
+
+## Authentication
+
+Signing in stores the JWT in session storage. An HTTP interceptor adds `Authorization: Bearer <token>` to every API request; a 401 clears the session and redirects to the sign-in page.
