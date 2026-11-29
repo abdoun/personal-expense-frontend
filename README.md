@@ -119,9 +119,3 @@ to change the baked API base path, use `--build-arg API_URL=/api`.
   - `DELETE /users/{id}` — deletes the user's expenses, then categories, then
     the account, after password confirmation. The session is cleared and the
     login form is shown again.
-
-## Privacy notes
-
-This is a demo version. Do not use real names, email addresses, passwords, or
-financial data. Use only fictional test values. The database can be cleared at
-any time and the data is not intended to be private or permanent.
