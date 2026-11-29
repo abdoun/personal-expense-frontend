@@ -81,7 +81,7 @@ describe('UserareaComponent', () => {
     fixture.detectChanges();
     httpMock.expectOne('/api/users/1').flush({ id: 1, username: 'test', active: true, email: 't@e.st', notes: '', categories: [] });
 
-    fixture.componentInstance.passwordForm.setValue({ current_password: 'old', new_password: 'new' });
+    fixture.componentInstance.passwordForm.setValue({ current_password: 'old', new_password: 'new', confirm_new_password: 'new' });
     fixture.componentInstance.onChangePassword();
 
     const request = httpMock.expectOne('/api/users/password');
@@ -91,6 +91,24 @@ describe('UserareaComponent', () => {
 
     expect(fixture.componentInstance.accountSuccess).toBe(true);
     expect(fixture.componentInstance.accountMsg).toContain('updated');
+  });
+
+  it('should reject mismatched new passwords before calling the API', () => {
+    const auth = TestBed.inject(AuthService);
+    const httpMock = TestBed.inject(HttpTestingController);
+    const payload = btoa(JSON.stringify({ sub: 1 })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    auth.storeToken(`header.${payload}.signature`);
+
+    const fixture = TestBed.createComponent(UserareaComponent);
+    fixture.detectChanges();
+    httpMock.expectOne('/api/users/1').flush({ id: 1, username: 'test', active: true, email: 't@e.st', notes: '', categories: [] });
+
+    fixture.componentInstance.passwordForm.setValue({ current_password: 'old', new_password: 'new', confirm_new_password: 'different' });
+    fixture.componentInstance.onChangePassword();
+
+    httpMock.expectNone('/api/users/password');
+    expect(fixture.componentInstance.accountMsg).toContain('do not match');
+    expect(fixture.componentInstance.accountSuccess).toBe(false);
   });
 
   it('should delete the account after password confirmation', () => {

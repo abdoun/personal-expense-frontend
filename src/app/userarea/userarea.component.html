@@ -24,6 +24,12 @@
           <input id="new_password" type="password" class="form-control" formControlName="new_password" placeholder="New password" required>
         </div>
       </div>
+      <div class="row mb-3">
+        <label for="confirm_new_password" class="col-sm-3 col-form-label">Confirm new password:</label>
+        <div class="col-sm-9 col-md-6">
+          <input id="confirm_new_password" type="password" class="form-control" formControlName="confirm_new_password" placeholder="Repeat new password" required>
+        </div>
+      </div>
       <button type="submit" class="btn btn-primary" [disabled]="!passwordForm.valid">Update password</button>
     </form>
 

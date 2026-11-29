@@ -40,7 +40,8 @@ export class UserareaComponent implements OnInit {
   success = false;
   passwordForm = new FormGroup({
     current_password: new FormControl(''),
-    new_password: new FormControl('')
+    new_password: new FormControl(''),
+    confirm_new_password: new FormControl('')
   });
   deleteForm = new FormGroup({
     password: new FormControl('')
@@ -106,11 +107,15 @@ export class UserareaComponent implements OnInit {
       this.accountMsg = '';
       this.accountSuccess = false;
       const value = this.passwordForm.value;
+      if (value.new_password !== value.confirm_new_password) {
+        this.accountMsg = 'New passwords do not match.';
+        return;
+      }
       this.usersService.changePassword(value.current_password, value.new_password).subscribe(
         () => {
           this.accountMsg = 'Password updated.';
           this.accountSuccess = true;
-          this.passwordForm.reset({ current_password: '', new_password: '' });
+          this.passwordForm.reset({ current_password: '', new_password: '', confirm_new_password: '' });
         },
         (error: HttpErrorResponse) => {
           this.accountMsg = error.status === 400 ? 'Current and new password are required.'
