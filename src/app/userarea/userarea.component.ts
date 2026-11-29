@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
+import { Router } from '@angular/router';
 import { User } from '../User';
 import { UsersService } from '../users.service';
 import { AuthService } from '../auth.service';
@@ -38,7 +39,8 @@ export class UserareaComponent implements OnInit {
   msg: string = '';
 
   constructor(private usersService: UsersService,
-    private auth: AuthService) { }
+    private auth: AuthService,
+    private router: Router) { }
 
   private signIn(username: string, password: string, failureMsg = 'sorry, username or password is not right!') {
     this.usersService.signIn(username, password).subscribe(
@@ -92,6 +94,9 @@ export class UserareaComponent implements OnInit {
   }
 
   ngOnInit() {
+    if (this.router.url === '/signup') {
+      this.showSignup = true;
+    }
     if (this.auth.getToken()) {
       this.userId = this.auth.getUserId();
       this.usersService.showUser(this.userId).subscribe(user => this.user = user);

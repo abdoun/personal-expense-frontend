@@ -8,6 +8,7 @@ import { ExpensesComponent } from './expenses/expenses.component';
 const routes: Routes = [
   { path: 'categories', component: CategoriesComponent },
   { path: 'userarea', component: UserareaComponent },
+  { path: 'signup', component: UserareaComponent },
   { path: 'expenses', component: ExpensesComponent },
   { path: 'expenses/:pageNo', component: ExpensesComponent },
   { path: 'expenses/category/:categoryId', component: ExpensesComponent }
