@@ -17,6 +17,4 @@ FROM nginx:1.29-alpine
 COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist/personal-expense/browser /usr/share/nginx/html
 
-ENV API_UPSTREAM=http://host.docker.internal
-ENV API_HOST=personal-expense.local
 EXPOSE 80

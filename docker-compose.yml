@@ -5,9 +5,6 @@ services:
     container_name: personal-expense-frontend
     restart: unless-stopped
     ports:
-      - "${FRONTEND_PORT:-8080}:80"
+      - "${FRONTEND_PORT:?Set FRONTEND_PORT in .env - copy .env.example to .env first}:80"
     environment:
-      API_UPSTREAM: ${API_UPSTREAM:-http://host.docker.internal}
-      API_HOST: ${API_HOST:-personal-expense.local}
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+      API_PORT: ${API_PORT:?Set API_PORT in .env - copy .env.example to .env first}

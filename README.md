@@ -42,25 +42,31 @@ Tests use Angular's TestBed with the Vitest runner and global HTTP/session provi
 
 ## Docker
 
-Build and run the production image (multi-stage: Node 26 build → Nginx serve):
+Create your local config from the example, then build and run the production
+image (multi-stage: Node 26 build → Nginx serve):
 
 ```sh
+cp .env.example .env   # then set FRONTEND_PORT and API_PORT for your server
 docker compose up -d --build
 ```
 
-The app is available at `http://localhost:8080/` (override with `FRONTEND_PORT`).
-Nginx serves the built Angular app and proxies `/api/*` to the backend, so the
-browser never calls a different origin. By default it forwards to
-`http://host.docker.internal` (the Docker host, where the backend listens on
-port 80) with the `Host` header `personal-expense.local`, which the backend's
-Apache vhost requires. Override `API_HOST` if your backend uses a different
-vhost name. Set `API_UPSTREAM` to another URL if the backend runs elsewhere, for
-example:
+The app is available at `http://<server-ip>:<FRONTEND_PORT>/` and also answers
+to any hostname pointed at that server (for example
+`http://personal-expense.abdullah-alaswad.link:<FRONTEND_PORT>/`) — nginx uses
+`server_name _`. Include the port unless you put a reverse proxy on port 80/443
+in front of this container.
 
-```sh
-API_UPSTREAM=http://personal-expense-backend-webserver docker compose up -d --build
-```
+Nginx serves the built Angular app and proxies `/api/*` to **the same host/IP
+the browser used**, on the backend's published port from `API_PORT` in `.env`
+(port 80 may be taken by another service such as CasaOS):
 
+- `http://<server-ip>:<FRONTEND_PORT>/` → API at `http://<server-ip>:<API_PORT>/`
+- `http://personal-expense.abdullah-alaswad.link:<FRONTEND_PORT>/` → API at `http://personal-expense.abdullah-alaswad.link:<API_PORT>/`
+
+So the browser always calls a same-origin `/api` URL (no CORS issue). Use the
+server's IP or subdomain in the URL — opening it as `localhost` on the server
+itself would proxy back to the container instead of the backend. After changing
+`API_PORT`, recreate with `docker-compose up -d`.
 To bake a different API base path into the build, use `--build-arg API_URL=/api`.
 
 ## Authentication
