@@ -1,14 +1,17 @@
+import { CommonModule } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AppComponent } from './app.component';
+import { AuthService } from './auth.service';
 
 describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RouterModule],
+      imports: [CommonModule, RouterModule],
       declarations: [AppComponent]
     }).compileComponents();
+    TestBed.inject(AuthService).clear();
   });
 
   it('should create the app', () => {
@@ -27,5 +30,29 @@ describe('AppComponent', () => {
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.navbar-brand')?.textContent).toContain('Personal Expense');
+  });
+
+  it('should show Login and Sign up when logged out', async () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const links = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.navbar-nav a'))
+      .map(a => a.textContent?.trim());
+    expect(links).toContain('Login');
+    expect(links).toContain('Sign up');
+  });
+
+  it('should hide Sign up when logged in', async () => {
+    const payload = btoa(JSON.stringify({ sub: 1 })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    TestBed.inject(AuthService).storeToken(`header.${payload}.signature`);
+
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const links = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.navbar-nav a'))
+      .map(a => a.textContent?.trim());
+    expect(links).toContain('My account');
+    expect(links).not.toContain('Sign up');
+    expect(links).not.toContain('Login');
   });
 });

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { AuthService } from './auth.service';
 
 @Component({
   standalone: false,
@@ -9,4 +10,10 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 })
 export class AppComponent {
   title = 'Personal Expense';
+
+  constructor(private auth: AuthService) { }
+
+  isLoggedIn(): boolean {
+    return !!this.auth.getToken();
+  }
 }

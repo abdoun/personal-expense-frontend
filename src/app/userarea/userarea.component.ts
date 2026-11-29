@@ -94,13 +94,17 @@ export class UserareaComponent implements OnInit {
   }
 
   ngOnInit() {
-    if (this.router.url === '/signup') {
-      this.showSignup = true;
-    }
     if (this.auth.getToken()) {
+      if (this.router.url === '/signup') {
+        this.router.navigate(['/userarea']);
+        return;
+      }
       this.userId = this.auth.getUserId();
       this.usersService.showUser(this.userId).subscribe(user => this.user = user);
     } else {
+      if (this.router.url === '/signup') {
+        this.showSignup = true;
+      }
       $('#loading').html('');
     }
   }
