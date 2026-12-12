@@ -19,6 +19,7 @@
     "@angular/platform-browser-dynamic": "^22.3.0",
     "@angular/router": "^22.3.0",
     "bootstrap": "^5.3.9",
+    "chart.js": "^4.6.3",
     "jquery": "^4.1.0",
     "ngx-webstorage": "^22.0.0",
     "rxjs": "~7.8.0",

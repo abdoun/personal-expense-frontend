@@ -155,7 +155,7 @@ describe('ExpensesComponent', () => {
 
     const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
     component.filterForm.setValue({
-      qty_min: '', qty_max: '-5', date_from: '', date_to: '',
+      category: '', qty_min: '', qty_max: '-5', date_from: '', date_to: '',
       notes_like: 'coffee', sort: 'date_time', order: 'desc'
     });
 
@@ -177,6 +177,18 @@ describe('ExpensesComponent', () => {
 
     expect(component.filterForm.value.notes_like).toBe('');
     expect(component.filterForm.value.order).toBe('asc');
+    expect(component.filterForm.value.category).toBe('');
     expect(navigate).toHaveBeenCalledWith(['/expenses', 0], { queryParams: {} });
+  });
+
+  it('should filter by category on the general expenses list', () => {
+    httpMock.expectOne(req => req.url === '/api/expenses/')
+      .flush({ total: 12, limit: 5, offset: 0, items: items(5) });
+
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    component.filterForm.patchValue({ category: '2' });
+    component.applyFilters();
+
+    expect(navigate).toHaveBeenCalledWith(['/expenses', 0], { queryParams: { category: '2' } });
   });
 });

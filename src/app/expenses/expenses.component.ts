@@ -46,6 +46,7 @@ export class ExpensesComponent implements OnInit, OnDestroy {
 
   // Values match the backend's allow-listed filter/sort parameter names.
   filterForm = new FormGroup({
+    category: new FormControl(''),
     qty_min: new FormControl(''),
     qty_max: new FormControl(''),
     date_from: new FormControl(''),
@@ -103,6 +104,7 @@ export class ExpensesComponent implements OnInit, OnDestroy {
 
   private syncFilterForm(queryParams: ParamMap): void {
     this.filterForm.setValue({
+      category: queryParams.get('category') ?? '',
       qty_min: queryParams.get('qty_min') ?? '',
       qty_max: queryParams.get('qty_max') ?? '',
       date_from: queryParams.get('date_from') ?? '',
@@ -120,6 +122,9 @@ export class ExpensesComponent implements OnInit, OnDestroy {
       offset: this.pageNo * this.pageResults,
       sort: value.sort || 'id',
       order: (value.order as 'asc' | 'desc') || 'asc',
+      // Category is scoped by the route on /expenses/category/:id; otherwise
+      // allow filtering by category on the general list.
+      category: this.categoryId ? null : (value.category || null),
       qty_min: value.qty_min || null,
       qty_max: value.qty_max || null,
       date_from: value.date_from || null,
@@ -167,6 +172,9 @@ export class ExpensesComponent implements OnInit, OnDestroy {
   private currentQueryParams(): Params {
     const value = this.filterForm.value;
     const queryParams: Params = {};
+    if (!this.categoryId && value.category) {
+      queryParams['category'] = value.category;
+    }
     for (const key of ['qty_min', 'qty_max', 'date_from', 'date_to', 'notes_like']) {
       if (value[key]) {
         queryParams[key] = value[key];
@@ -192,7 +200,7 @@ export class ExpensesComponent implements OnInit, OnDestroy {
 
   clearFilters(): void {
     this.filterForm.reset({
-      qty_min: '', qty_max: '', date_from: '', date_to: '', notes_like: '',
+      category: '', qty_min: '', qty_max: '', date_from: '', date_to: '', notes_like: '',
       sort: 'id', order: 'asc'
     });
     this.router.navigate(this.routeCommands(0), { queryParams: {} });

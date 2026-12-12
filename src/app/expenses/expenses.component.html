@@ -1,6 +1,13 @@
 <h3>Browse Expenses <small *ngIf="categoryId" class="text-muted">— {{categoryName || categoryId}}</small></h3>
 
 <form class="row g-2 mb-3 align-items-end" [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+  <div class="col-md-2" *ngIf="!categoryId">
+    <label for="category" class="form-label">Category</label>
+    <select id="category" class="form-select form-select-sm" formControlName="category" (change)="applyFilters()">
+      <option value="">All categories</option>
+      <option *ngFor="let c of categories" [value]="c.id">{{c.name}}</option>
+    </select>
+  </div>
   <div class="col-md-3">
     <label for="notes_like" class="form-label">Notes contains</label>
     <input id="notes_like" type="text" class="form-control form-control-sm" formControlName="notes_like" placeholder="Search notes">

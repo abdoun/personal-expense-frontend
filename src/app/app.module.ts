@@ -12,6 +12,7 @@ import { ExpensesComponent } from './expenses/expenses.component';
 import { authInterceptor } from './auth.interceptor';
 import { HomeComponent } from './home/home.component';
 import { ContactComponent } from './contact/contact.component';
+import { ReportsComponent } from './reports/reports.component';
 
 @NgModule({
   declarations: [
@@ -21,7 +22,8 @@ import { ContactComponent } from './contact/contact.component';
     UserareaComponent,
     ExpensesComponent,
     HomeComponent,
-    ContactComponent
+    ContactComponent,
+    ReportsComponent
   ],
   imports: [
     BrowserModule,

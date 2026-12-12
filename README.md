@@ -34,6 +34,7 @@ Node 26 or newer is required.
 | `/` | Home — introduction, feature overview, GitHub links, demo notice |
 | `/categories` | Browse, add, edit and delete categories |
 | `/expenses` | Browse, add, edit and delete expenses (also `/expenses/:pageNo`, `/expenses/category/:categoryId`) |
+| `/reports` | Simple expense reports and charts by category, day, month and year |
 | `/userarea` | Sign in, user details, and (when logged in) Account settings |
 | `/signup` | Create an account directly |
 | `/contact` | GitHub links, email, and privacy notes |
