@@ -3,6 +3,12 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthService } from './auth.service';
 import { ExpensesService } from './expenses.service';
+import { PaginatedResponse } from './pagination';
+import { Expense } from './Expense';
+
+const expense: Expense = {
+  id: 1, qty: -12, date_time: '2026-11-08 10:00:00', notes: 'Lunch', user: 5, category: 2
+};
 
 describe('ExpensesService', () => {
   let service: ExpensesService;
@@ -21,18 +27,54 @@ describe('ExpensesService', () => {
   });
 
   it('should list the current user expenses with GET', () => {
-    service.getAllExpenses().subscribe();
+    let result: PaginatedResponse<Expense>;
+    service.getAllExpenses().subscribe(value => result = value);
 
-    const request = httpMock.expectOne('/api/expenses/user/5');
+    const request = httpMock.expectOne(req => req.url === '/api/expenses/');
     expect(request.request.method).toBe('GET');
-    request.flush([]);
+    expect(request.request.params.keys()).toEqual([]);
+    const page = { total: 1, limit: 50, offset: 0, items: [expense] };
+    request.flush(page);
+
+    expect(result).toEqual(page);
+  });
+
+  it('should pass pagination, filters and sorting to the list endpoint', () => {
+    service.getAllExpenses({
+      limit: 5, offset: 10, sort: 'date_time', order: 'desc',
+      notes_like: 'coffee', qty_min: -20, qty_max: null, date_from: ''
+    }).subscribe();
+
+    const request = httpMock.expectOne(req => req.url === '/api/expenses/');
+    expect(request.request.params.keys()).toEqual([
+      'limit', 'offset', 'sort', 'order', 'notes_like', 'qty_min'
+    ]);
+    expect(request.request.params.get('limit')).toBe('5');
+    expect(request.request.params.get('offset')).toBe('10');
+    expect(request.request.params.get('sort')).toBe('date_time');
+    expect(request.request.params.get('order')).toBe('desc');
+    expect(request.request.params.get('notes_like')).toBe('coffee');
+    expect(request.request.params.get('qty_min')).toBe('-20');
+    request.flush({ total: 0, limit: 5, offset: 10, items: [] });
+  });
+
+  it('should paginate and filter category expenses', () => {
+    service.getExpensesByCategoryId(2, { limit: 5, offset: 5, category: 2 }).subscribe();
+
+    const request = httpMock.expectOne(req => req.url === '/api/expenses/category/2');
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.get('limit')).toBe('5');
+    expect(request.request.params.get('offset')).toBe('5');
+    expect(request.request.params.get('category')).toBe('2');
+    request.flush({ total: 6, limit: 5, offset: 5, items: [expense] });
   });
 
   it('should count the current user expenses with GET', () => {
-    service.getAllExpensesCount().subscribe();
+    service.getAllExpensesCount({ notes_like: 'coffee' }).subscribe();
 
-    const request = httpMock.expectOne('/api/expenses/user/5/count');
+    const request = httpMock.expectOne(req => req.url === '/api/expenses/user/5/count');
     expect(request.request.method).toBe('GET');
+    expect(request.request.params.get('notes_like')).toBe('coffee');
     request.flush(3);
   });
 

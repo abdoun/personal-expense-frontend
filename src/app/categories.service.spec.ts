@@ -18,12 +18,27 @@ describe('CategoriesService', () => {
   });
 
   it('should list categories with GET', () => {
-    service.getCategories().subscribe();
+    let result;
+    service.getCategories().subscribe(value => result = value);
 
-    const request = httpMock.expectOne('/api/categories/');
+    const request = httpMock.expectOne(req => req.url === '/api/categories/');
     expect(request.request.method).toBe('GET');
-    expect(request.request.body).toBeNull();
-    request.flush([]);
+    expect(request.request.params.keys()).toEqual([]);
+    const page = { total: 1, limit: 50, offset: 0, items: [{ id: 1, name: 'food', notes: '', user: 1 }] };
+    request.flush(page);
+
+    expect(result).toEqual(page);
+  });
+
+  it('should pass list options to the categories endpoint', () => {
+    service.getCategories({ limit: 100, sort: 'name', order: 'desc', name_like: 'foo' }).subscribe();
+
+    const request = httpMock.expectOne(req => req.url === '/api/categories/');
+    expect(request.request.params.get('limit')).toBe('100');
+    expect(request.request.params.get('sort')).toBe('name');
+    expect(request.request.params.get('order')).toBe('desc');
+    expect(request.request.params.get('name_like')).toBe('foo');
+    request.flush({ total: 0, limit: 100, offset: 0, items: [] });
   });
 
   it('should add a category with only domain fields', () => {

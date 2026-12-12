@@ -5,6 +5,7 @@ import { User } from './User';
 import { SignInResponse } from './SignInResponse';
 import { SignUpResponse } from './SignUpResponse';
 import { environment } from '../environments/environment';
+import { ListParams, PaginatedResponse, toHttpParams } from './pagination';
 
 export interface PasswordChangeResponse { id: number; }
 export interface DeleteUserResponse { deleted: number; }
@@ -19,8 +20,11 @@ export class UsersService {
   usersUrl = `${environment.apiUrl}/users/`;
   userSigninUrl = `${environment.apiUrl}/users/signin`;
 
-  getUsers(): Observable<User[]> {
-    return this.http.get<User[]>(this.usersUrl);
+  /** Lists users with server-side pagination, filtering and sorting. */
+  getUsers(params: ListParams = {}): Observable<PaginatedResponse<User>> {
+    return this.http.get<PaginatedResponse<User>>(this.usersUrl, {
+      params: toHttpParams(params)
+    });
   }
 
   showUser(id: number): Observable<User> {

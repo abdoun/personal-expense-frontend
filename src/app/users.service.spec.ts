@@ -30,11 +30,17 @@ describe('UsersService', () => {
   });
 
   it('should list users with GET', () => {
-    service.getUsers().subscribe();
+    let result;
+    service.getUsers({ limit: 5, offset: 10 }).subscribe(value => result = value);
 
-    const request = httpMock.expectOne('/api/users/');
+    const request = httpMock.expectOne(req => req.url === '/api/users/');
     expect(request.request.method).toBe('GET');
-    request.flush([]);
+    expect(request.request.params.get('limit')).toBe('5');
+    expect(request.request.params.get('offset')).toBe('10');
+    const page = { total: 1, limit: 5, offset: 10, items: [] };
+    request.flush(page);
+
+    expect(result).toEqual(page);
   });
 
   it('should create a user with signup', () => {

@@ -15,7 +15,8 @@ const routes: Routes = [
   { path: 'signup', component: UserareaComponent },
   { path: 'expenses', component: ExpensesComponent },
   { path: 'expenses/:pageNo', component: ExpensesComponent },
-  { path: 'expenses/category/:categoryId', component: ExpensesComponent }
+  { path: 'expenses/category/:categoryId', component: ExpensesComponent },
+  { path: 'expenses/category/:categoryId/:pageNo', component: ExpensesComponent }
 
 ];
 

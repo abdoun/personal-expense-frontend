@@ -1,15 +1,61 @@
-<h3>Browse Expenses</h3>
+<h3>Browse Expenses <small *ngIf="categoryId" class="text-muted">— {{categoryName || categoryId}}</small></h3>
 
-<nav aria-label="">
+<form class="row g-2 mb-3 align-items-end" [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+  <div class="col-md-3">
+    <label for="notes_like" class="form-label">Notes contains</label>
+    <input id="notes_like" type="text" class="form-control form-control-sm" formControlName="notes_like" placeholder="Search notes">
+  </div>
+  <div class="col-md-2">
+    <label for="qty_min" class="form-label">Min quantity</label>
+    <input id="qty_min" type="number" class="form-control form-control-sm" formControlName="qty_min" placeholder="Min">
+  </div>
+  <div class="col-md-2">
+    <label for="qty_max" class="form-label">Max quantity</label>
+    <input id="qty_max" type="number" class="form-control form-control-sm" formControlName="qty_max" placeholder="Max">
+  </div>
+  <div class="col-md-2">
+    <label for="date_from" class="form-label">Date from</label>
+    <input id="date_from" type="date" class="form-control form-control-sm" formControlName="date_from">
+  </div>
+  <div class="col-md-2">
+    <label for="date_to" class="form-label">Date to</label>
+    <input id="date_to" type="date" class="form-control form-control-sm" formControlName="date_to">
+  </div>
+  <div class="col-md-2">
+    <label for="sort" class="form-label">Sort by</label>
+    <select id="sort" class="form-select form-select-sm" formControlName="sort" (change)="applyFilters()">
+      <option value="id">Default</option>
+      <option value="date_time">Date and time</option>
+      <option value="qty">Quantity</option>
+      <option value="category">Category</option>
+      <option value="notes">Notes</option>
+    </select>
+  </div>
+  <div class="col-md-1">
+    <label for="order" class="form-label">Order</label>
+    <select id="order" class="form-select form-select-sm" formControlName="order" (change)="applyFilters()">
+      <option value="asc">Asc</option>
+      <option value="desc">Desc</option>
+    </select>
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+    <button type="button" class="btn btn-outline-secondary btn-sm ms-1" (click)="clearFilters()">Clear</button>
+  </div>
+</form>
+
+<div *ngIf="loading" class="mb-3">Loading...</div>
+
+<nav aria-label="Expense pages">
   <ul class="pagination">
-    <li class="page-item">
-      <a class="page-link" routerLink="/expenses/{{pageNo -1 > -1 ? pageNo -1 : 0 }}">Previous</a>
+    <li class="page-item" [class.disabled]="pageNo <= 0">
+      <button type="button" class="page-link" (click)="navigateToPage(pageNo > 0 ? pageNo - 1 : 0)" [disabled]="pageNo <= 0">Previous</button>
     </li>
-    <li class="page-item" *ngFor="let item of [].constructor(pages); let i = index">
-      <a class="page-link" routerLink="/expenses/{{i}}">{{i+1}}</a>
+    <li class="page-item" *ngFor="let item of [].constructor(pages); let i = index" [class.active]="i === pageNo">
+      <button type="button" class="page-link" (click)="navigateToPage(i)">{{i + 1}}</button>
     </li>
-    <li class="page-item">
-      <a class="page-link" routerLink="/expenses/{{(pageNo + 1) * pageResults >= count ? pageNo : pageNo + 1}}">Next</a>
+    <li class="page-item" [class.disabled]="pageNo + 1 >= pages">
+      <button type="button" class="page-link" (click)="navigateToPage(pageNo + 1)" [disabled]="pageNo + 1 >= pages">Next</button>
     </li>
   </ul>
 </nav>
@@ -33,14 +79,14 @@
         <td><span [ngClass]="expense.qty < 0 ? 'badge bg-danger' : 'badge bg-success'">{{ expense.qty }}</span></td>
         <td>{{ expense.date_time }}</td>
         <td>{{ expense.notes }}</td>
-        <td>{{ expense.category }}
+        <td>{{ categoryLabel(expense) }}
         </td>
       </tr>
-      
+
     </tbody>
   </table>
-  
-  
+
+
   <!-- Modal -->
 <div class="modal fade" id="ModalEdit" tabindex="-1" role="dialog" aria-labelledby="ModalCenterTitle" aria-hidden="true">
   <div class="modal-dialog" role="document">
@@ -84,7 +130,7 @@
               <button type="submit" class="btn btn-primary" [disabled]="!editExpenseForm.valid">Update</button>
             </div>
           </div>
-          
+
         </form>
       </div>
       <div class="modal-footer">

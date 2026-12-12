@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Category } from './Category';
 import { environment } from '../environments/environment';
+import { ListParams, PaginatedResponse, toHttpParams } from './pagination';
 
 @Injectable({
   providedIn: 'root'
@@ -13,8 +14,11 @@ export class CategoriesService {
 
   categoreisUrl = `${environment.apiUrl}/categories/`;
 
-  getCategories(): Observable<Category[]> {
-    return this.http.get<Category[]>(this.categoreisUrl);
+  /** Lists categories with server-side pagination, filtering and sorting. */
+  getCategories(params: ListParams = {}): Observable<PaginatedResponse<Category>> {
+    return this.http.get<PaginatedResponse<Category>>(this.categoreisUrl, {
+      params: toHttpParams(params)
+    });
   }
 
   showCategory(id: number): Observable<Category> {

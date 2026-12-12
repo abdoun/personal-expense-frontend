@@ -42,6 +42,29 @@ The header hides **Sign up** when logged in and labels the auth link
 **Login** / **My account** accordingly. `/signup` redirects to `/userarea` for
 logged-in users.
 
+## List endpoints and pagination
+
+The expenses page uses the backend's server-side list API instead of slicing a
+full result set in the browser. `GET /expenses/` and
+`GET /expenses/category/:id` accept:
+
+- `limit` — page size (1–100, default 50); the UI uses 5.
+- `offset` — number of rows to skip (default 0).
+- `sort` — `id` (default), `date_time`, `qty`, `category`, `notes` or `user`.
+- `order` — `asc` (default) or `desc`.
+- filters — `qty_min`, `qty_max`, `date_from`, `date_to`, `notes_like` (plus
+  `id`, `user`, `category`, `qty`).
+
+They return `{ total, limit, offset, items }`, where `total` is the number of
+matching rows before pagination. The page number lives in the route
+(`/expenses/:pageNo`, `/expenses/category/:categoryId/:pageNo`) and the filters
+and sorting live in the query string, so a filtered page can be bookmarked and
+shared. The category dropdown requests `limit=100`, the backend maximum.
+
+`GET /categories/` and `GET /users/` follow the same response shape, so their
+Angular services return `PaginatedResponse<T>` as well. The old `count`
+endpoints still work but are no longer needed by the UI.
+
 ## Development server
 
 ```sh

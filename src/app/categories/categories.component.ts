@@ -37,8 +37,10 @@ export class CategoriesComponent implements OnInit {
      private auth: AuthService) { }
 
      getCategories(): void {
-      this.categoriesService.getCategories()
-      .subscribe(categories => this.categories = categories);
+      // The backend caps list results at 100; request the maximum so the
+      // category list and the edit form dropdown show every category.
+      this.categoriesService.getCategories({ limit: 100 })
+      .subscribe(result => this.categories = result.items);
     }
 
     getUser(id: number): void {

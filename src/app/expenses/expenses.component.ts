@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
+import { ActivatedRoute, ParamMap, Params, Router } from '@angular/router';
+import { combineLatest, Subscription } from 'rxjs';
 import { ExpensesService } from '../expenses.service';
 import { Expense } from '../Expense';
 import { AuthService } from '../auth.service';
@@ -8,6 +9,7 @@ import { User } from '../User';
 import { Category } from '../Category';
 import { FormGroup, FormControl } from '@angular/forms';
 import { CategoriesService } from '../categories.service';
+import { ListParams } from '../pagination';
 
 //import { $ } from 'protractor';
 // This lets me use jquery
@@ -20,13 +22,13 @@ declare var $: any;
   templateUrl: './expenses.component.html',
   styleUrls: ['./expenses.component.css']
 })
-export class ExpensesComponent implements OnInit {
+export class ExpensesComponent implements OnInit, OnDestroy {
 
-  expenses: Expense[];
+  expenses: Expense[] = [];
   expense: Expense;
   user: User;
-  categoryId: number;
-  categories : Category[];
+  categoryId: number = 0;
+  categories: Category[] = [];
   editExpenseForm = new FormGroup({
     qty: new FormControl(0),
     category: new FormControl(1),
@@ -34,33 +36,172 @@ export class ExpensesComponent implements OnInit {
     notes: new FormControl('')
   });
   msg: string = '';
-  count : number = 0;
-  pageResults : number = 5;
-  pageNo : number = 0;
+
+  count: number = 0;
+  readonly pageResults: number = 5;
+  pageNo: number = 0;
   pages: number = 1;
+  loading: boolean = false;
+
+  // Values match the backend's allow-listed filter/sort parameter names.
+  filterForm = new FormGroup({
+    qty_min: new FormControl(''),
+    qty_max: new FormControl(''),
+    date_from: new FormControl(''),
+    date_to: new FormControl(''),
+    notes_like: new FormControl(''),
+    sort: new FormControl('id'),
+    order: new FormControl('asc')
+  });
+
+  private routeSub = new Subscription();
+  private loadToken = 0;
 
   constructor(private route: ActivatedRoute,
     private router: Router,
-    private expensesService: ExpensesService, 
+    private expensesService: ExpensesService,
     private auth: AuthService,
     private usersService: UsersService,
     private categoriesService: CategoriesService) { }
 
-  async getExpensesByCategoryId(id: number) {
-    this.pageNo = +this.route.snapshot.paramMap.get('pageNo');
-    this.expensesService.getAllExpensesByCategoryCount(id).subscribe(data => this.count = data);
-    this.expensesService.getExpensesByCategoryId(id).subscribe(expenses => this.expenses = expenses.slice(this.pageNo * this.pageResults,(this.pageNo * this.pageResults) + this.pageResults));
-    await this.delay(3000);
-    this.pages = Math.round(this.count/this.pageResults);
+  ngOnInit(): void {
+    if (!this.auth.getToken()) {
+      this.router.navigate(['/userarea']);
+      return;
+    }
+
+    this.usersService.showUser(this.auth.getUserId()).subscribe(user => this.user = user);
+    this.getCategories();
+
+    // Re-load whenever the page, category or query-string filters change;
+    // Angular reuses this component across those navigations.
+    this.routeSub.add(
+      combineLatest([this.route.paramMap, this.route.queryParamMap]).subscribe(([params, queryParams]) => {
+        this.pageNo = Number(params.get('pageNo')) || 0;
+        this.categoryId = Number(params.get('categoryId')) || 0;
+        this.syncFilterForm(queryParams);
+        this.loadExpenses();
+      })
+    );
   }
 
-  async getAllExpenses() {
-    
-    this.pageNo = +this.route.snapshot.paramMap.get('pageNo');
-    this.expensesService.getAllExpensesCount().subscribe(data => this.count = data);    
-    this.expensesService.getAllExpenses().subscribe(expenses => this.expenses = expenses.slice(this.pageNo * this.pageResults,(this.pageNo * this.pageResults) + this.pageResults));
-    await this.delay(3000);
-    this.pages = Math.round(this.count/this.pageResults);
+  ngOnDestroy(): void {
+    this.routeSub.unsubscribe();
+  }
+
+  get categoryName(): string {
+    const category = this.categories.find(item => item.id === this.categoryId);
+    return category ? category.name : '';
+  }
+
+  /** The list endpoint returns category ids; the category endpoint returns names. */
+  categoryLabel(expense: Expense): string {
+    const category = this.categories.find(item => item.id === Number(expense.category));
+    return category ? category.name : String(expense.category);
+  }
+
+  private syncFilterForm(queryParams: ParamMap): void {
+    this.filterForm.setValue({
+      qty_min: queryParams.get('qty_min') ?? '',
+      qty_max: queryParams.get('qty_max') ?? '',
+      date_from: queryParams.get('date_from') ?? '',
+      date_to: queryParams.get('date_to') ?? '',
+      notes_like: queryParams.get('notes_like') ?? '',
+      sort: queryParams.get('sort') ?? 'id',
+      order: queryParams.get('order') ?? 'asc'
+    });
+  }
+
+  private listParams(): ListParams {
+    const value = this.filterForm.value;
+    return {
+      limit: this.pageResults,
+      offset: this.pageNo * this.pageResults,
+      sort: value.sort || 'id',
+      order: (value.order as 'asc' | 'desc') || 'asc',
+      qty_min: value.qty_min || null,
+      qty_max: value.qty_max || null,
+      date_from: value.date_from || null,
+      date_to: value.date_to || null,
+      notes_like: value.notes_like || null
+    };
+  }
+
+  private loadExpenses(): void {
+    this.loading = true;
+    const token = ++this.loadToken;
+    const params = this.listParams();
+    const request = this.categoryId
+      ? this.expensesService.getExpensesByCategoryId(this.categoryId, params)
+      : this.expensesService.getAllExpenses(params);
+
+    request.subscribe({
+      next: result => {
+        if (token !== this.loadToken) {
+          return;
+        }
+        this.expenses = result.items;
+        this.count = result.total;
+        this.pages = Math.max(1, Math.ceil(result.total / this.pageResults));
+        this.loading = false;
+      },
+      error: () => {
+        if (token !== this.loadToken) {
+          return;
+        }
+        this.expenses = [];
+        this.count = 0;
+        this.pages = 1;
+        this.loading = false;
+      }
+    });
+  }
+
+  private routeCommands(pageNo: number): (string | number)[] {
+    return this.categoryId
+      ? ['/expenses', 'category', this.categoryId, pageNo]
+      : ['/expenses', pageNo];
+  }
+
+  private currentQueryParams(): Params {
+    const value = this.filterForm.value;
+    const queryParams: Params = {};
+    for (const key of ['qty_min', 'qty_max', 'date_from', 'date_to', 'notes_like']) {
+      if (value[key]) {
+        queryParams[key] = value[key];
+      }
+    }
+    if (value.sort && value.sort !== 'id') {
+      queryParams['sort'] = value.sort;
+    }
+    if (value.order && value.order !== 'asc') {
+      queryParams['order'] = value.order;
+    }
+    return queryParams;
+  }
+
+  navigateToPage(pageNo: number): void {
+    this.router.navigate(this.routeCommands(pageNo), { queryParams: this.currentQueryParams() });
+  }
+
+  applyFilters(): void {
+    // Changing filters always restarts at the first page.
+    this.navigateToPage(0);
+  }
+
+  clearFilters(): void {
+    this.filterForm.reset({
+      qty_min: '', qty_max: '', date_from: '', date_to: '', notes_like: '',
+      sort: 'id', order: 'asc'
+    });
+    this.router.navigate(this.routeCommands(0), { queryParams: {} });
+  }
+
+  getCategories(): void {
+    // The backend caps list results at 100; request the maximum so every
+    // category is available in the edit form dropdown.
+    this.categoriesService.getCategories({ limit: 100 })
+      .subscribe(result => this.categories = result.items);
   }
 
   async deleteExpense(id: number) {
@@ -71,12 +212,11 @@ export class ExpensesComponent implements OnInit {
     location.reload();
   }
 
-  async editExpense(id:number) {
+  async editExpense(id: number) {
     $('#loading').html('<div class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div></div>');      this.msg = '';
     this.msg = '';
     this.expensesService.showExpense(id).subscribe(expense => this.expense = expense);
     await this.delay(2000);
-    //console.log(new Date(this.expense.date_time).toISOString().split('T')[0]);
     this.editExpenseForm.setValue({qty: this.expense.qty, notes: this.expense.notes, category: this.expense.category, date_time: new Date(this.expense.date_time).toISOString().split('T')[0] });
     $('#loading').html('');
     this.editExpenseForm.setValue({qty: this.expense.qty, notes: this.expense.notes, category: this.expense.category, date_time: this.expense.date_time});
@@ -85,7 +225,7 @@ export class ExpensesComponent implements OnInit {
   addExpense() {
       $('#loading').html('<div class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div></div>');
       this.msg = '';
-      this.expense = null;      
+      this.expense = null;
       this.editExpenseForm.setValue({qty: 0, notes: '', category: 1, date_time: new Date().toDateString()});
       $('#loading').html('');
     }
@@ -103,43 +243,23 @@ export class ExpensesComponent implements OnInit {
                 this.editExpenseForm.value.notes)
         .subscribe(data => expenseId = data);
         } else {
-          console.log('here');
           this.expensesService.addExpense(this.editExpenseForm.value.qty,
                 this.editExpenseForm.value.category,
                 this.editExpenseForm.value.date_time,
                 this.editExpenseForm.value.notes)
         .subscribe(data => expenseId = data);
-        }        
+        }
         await this.delay(3000);
         $('#loading').html('');
         if(expenseId > 0) {
-          this.msg ='it is updated';        
+          this.msg ='it is updated';
         } else {
           this.msg = 'sorry, the update was not successful!';
         }
       }
     }
 
-  ngOnInit(): void {
-    if(this.auth.getToken()) {
-      this.usersService.showUser(this.auth.getUserId()).subscribe(user => this.user = user);
-      this.categoryId = +this.route.snapshot.paramMap.get('categoryId');
-      this.getCategories();
-      if(this.categoryId == 0) {
-        this.getAllExpenses();
-      } else {
-        this.getExpensesByCategoryId(this.categoryId);
-      }
-      
-    } else {
-      this.router.navigate(['/userarea']);
-    }
-  }
-  getCategories(): void {
-    this.categoriesService.getCategories()
-    .subscribe(categories => this.categories = categories);
-  }
-  refresh(): void 
+  refresh(): void
   {
     location.reload();
   }
