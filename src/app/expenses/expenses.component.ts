@@ -36,6 +36,7 @@ export class ExpensesComponent implements OnInit, OnDestroy {
     notes: new FormControl('')
   });
   msg: string = '';
+  success: boolean = false;
 
   count: number = 0;
   readonly pageResults: number = 5;
@@ -206,7 +207,10 @@ export class ExpensesComponent implements OnInit, OnDestroy {
 
   async deleteExpense(id: number) {
     $('#deleteButton-' + id).html('<div class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div></div>');
-    this.expensesService.deleteExpense(id).subscribe(result => this.msg = result);
+    this.expensesService.deleteExpense(id).subscribe(result => {
+      this.msg = result;
+      this.success = true;
+    });
     await this.delay(3000);
     $('#deleteButton-' + id).html('Delete');
     location.reload();
@@ -215,6 +219,7 @@ export class ExpensesComponent implements OnInit, OnDestroy {
   async editExpense(id: number) {
     $('#loading').html('<div class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div></div>');      this.msg = '';
     this.msg = '';
+    this.success = false;
     this.expensesService.showExpense(id).subscribe(expense => this.expense = expense);
     await this.delay(2000);
     this.editExpenseForm.setValue({qty: this.expense.qty, notes: this.expense.notes, category: this.expense.category, date_time: new Date(this.expense.date_time).toISOString().split('T')[0] });
@@ -225,6 +230,7 @@ export class ExpensesComponent implements OnInit, OnDestroy {
   addExpense() {
       $('#loading').html('<div class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div></div>');
       this.msg = '';
+      this.success = false;
       this.expense = null;
       this.editExpenseForm.setValue({qty: 0, notes: '', category: 1, date_time: new Date().toDateString()});
       $('#loading').html('');
@@ -232,6 +238,7 @@ export class ExpensesComponent implements OnInit, OnDestroy {
 
     async onSubmit() {
       this.msg = '';
+      this.success = false;
       if (this.editExpenseForm.valid) {
         $('#loading').html('<div class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div></div>');
         let expenseId = 0;
@@ -253,6 +260,7 @@ export class ExpensesComponent implements OnInit, OnDestroy {
         $('#loading').html('');
         if(expenseId > 0) {
           this.msg ='it is updated';
+          this.success = true;
         } else {
           this.msg = 'sorry, the update was not successful!';
         }

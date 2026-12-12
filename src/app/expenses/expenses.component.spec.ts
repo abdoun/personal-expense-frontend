@@ -56,6 +56,20 @@ describe('ExpensesComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should color the modal message green for success and red for failure', () => {
+    component.msg = 'it is updated';
+    component.success = true;
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.alert-success')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.alert-danger')).toBeFalsy();
+
+    component.msg = 'sorry, the update was not successful!';
+    component.success = false;
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.alert-danger')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.alert-success')).toBeFalsy();
+  });
+
   it('should resolve category ids to names for display', () => {
     httpMock.expectOne(req => req.url === '/api/expenses/')
       .flush({ total: 1, limit: 5, offset: 0, items: items(1) });
