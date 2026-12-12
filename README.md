@@ -117,16 +117,14 @@ The app answers to any hostname (`server_name _`), so it works via
 `http://personal-expense.abdullah-alaswad.link:<FRONTEND_PORT>/`, and
 `localhost` on the server itself.
 
-Nginx serves the built Angular app and proxies `/api/*` to **the same host/IP
-the browser used** on `API_PORT`:
-
-- `http://<server-ip>:<FRONTEND_PORT>/` → API at `http://<server-ip>:<API_PORT>/`
-- subdomain equivalent → API at `http://<subdomain>:<API_PORT>/`
-
-`localhost`/`127.0.0.1` are routed through the `host.docker.internal`
-host-gateway alias. The browser always calls a same-origin `/api` URL, so CORS
-is not an issue. After changing `.env`, run `docker compose up -d` again;
-to change the baked API base path, use `--build-arg API_URL=/api`.
+Nginx serves the built Angular app and proxies `/api/*` to the backend published
+on the Docker host on `API_PORT`, using the `host.docker.internal` host-gateway
+alias. It intentionally does **not** proxy to the hostname in the incoming
+request: behind Cloudflare that hostname is the public domain, which resolves
+back to Cloudflare itself and makes API calls hang. The browser always calls a
+same-origin `/api` URL, so CORS is not an issue. After changing `.env`, run
+`docker compose up -d` again; to change the baked API base path, use
+`--build-arg API_URL=/api`.
 
 ## Authentication
 

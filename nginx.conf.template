@@ -21,8 +21,10 @@ server {
     }
 }
 
-# Access via the server IP or a subdomain: send /api/* back to that same host
-# on the backend's published port from API_PORT (.env).
+# Access via the server IP or a subdomain: send /api/* to the backend published
+# on the Docker host (host.docker.internal) on API_PORT (.env).
+# Do not use $host here: behind Cloudflare the public hostname resolves to
+# Cloudflare itself, which would loop back through the proxy and hang.
 server {
     listen 80 default_server;
     server_name _;
@@ -31,9 +33,8 @@ server {
     index index.html;
 
     location /api/ {
-        resolver 127.0.0.11 valid=30s ipv6=off;
         rewrite ^/api/(.*)$ /$1 break;
-        proxy_pass http://$host:${API_PORT};
+        proxy_pass http://host.docker.internal:${API_PORT};
         proxy_http_version 1.1;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
