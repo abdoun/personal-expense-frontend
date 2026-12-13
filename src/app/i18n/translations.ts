@@ -285,6 +285,8 @@ export const translations: Record<string, Translation> = {
   'Exporting...': { de: 'Exportieren...', ar: 'جارٍ التصدير...', tr: 'Dışa aktarılıyor...' },
   'By month / by category': { de: 'Nach Monat / Kategorie', ar: 'حسب الشهر / الفئة', tr: 'Aya / kategoriye göre' },
   'By month (total)': { de: 'Nach Monat (Gesamt)', ar: 'حسب الشهر (الإجمالي)', tr: 'Aya göre (toplam)' },
+  'Average': { de: 'Durchschnitt', ar: 'المتوسط', tr: 'Ortalama' },
+  'Average / day': { de: 'Durchschnitt / Tag', ar: 'المتوسط / يوم', tr: 'Ortalama / gün' },
   'Security check:': { de: 'Sicherheitsprüfung:', ar: 'التحقق الأمني:', tr: 'Güvenlik kontrolü:' },
   'Refresh': { de: 'Aktualisieren', ar: 'تحديث', tr: 'Yenile' },
   'Type the characters': { de: 'Zeichen eingeben', ar: 'اكتب الأحرف', tr: 'Karakterleri yazın' },

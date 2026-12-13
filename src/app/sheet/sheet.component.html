@@ -39,6 +39,11 @@
             <td *ngFor="let t of sheetColumnTotals">{{ t !== 0 ? t : '' }}</td>
             <td>{{ sheetGrandTotal }}</td>
           </tr>
+          <tr>
+            <td colspan="2">{{ 'Average / day' | translate }}</td>
+            <td *ngFor="let a of sheetColumnAverages">{{ a !== 0 ? a : '' }}</td>
+            <td>{{ sheetAverageTotal }}</td>
+          </tr>
         </tfoot>
       </table>
     </div>

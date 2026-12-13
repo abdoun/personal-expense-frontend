@@ -34,6 +34,8 @@ export class SheetComponent implements OnInit, OnDestroy {
   sheetRows: SheetRow[] = [];
   sheetColumnTotals: number[] = [];
   sheetGrandTotal = 0;
+  sheetColumnAverages: number[] = [];
+  sheetAverageTotal = 0;
 
   constructor(
     private auth: AuthService,
@@ -99,6 +101,8 @@ export class SheetComponent implements OnInit, OnDestroy {
     this.sheetRows = [];
     this.sheetColumnTotals = [];
     this.sheetGrandTotal = 0;
+    this.sheetColumnAverages = [];
+    this.sheetAverageTotal = 0;
     if (!this.selectedMonth) return;
     const [y, m] = this.selectedMonth.split('-').map(Number);
     if (!y || !m) return;
@@ -125,6 +129,9 @@ export class SheetComponent implements OnInit, OnDestroy {
       this.sheetRows.push({ day: d, weekday, date, values, total });
     }
     this.sheetGrandTotal = this.sheetColumnTotals.reduce((a, b) => a + b, 0);
+    const days = daysInMonth;
+    this.sheetColumnAverages = this.sheetColumnTotals.map(t => days ? +(t / days).toFixed(2) : 0);
+    this.sheetAverageTotal = days ? +(this.sheetGrandTotal / days).toFixed(2) : 0;
   }
 
   private formatDay(date: Date): string {

@@ -52,8 +52,8 @@ export class ExpensesComponent implements OnInit, OnDestroy {
     date_from: new FormControl(''),
     date_to: new FormControl(''),
     notes_like: new FormControl(''),
-    sort: new FormControl('id'),
-    order: new FormControl('asc')
+    sort: new FormControl('date_time'),
+    order: new FormControl('desc')
   });
 
   private routeSub = new Subscription();
@@ -109,8 +109,8 @@ export class ExpensesComponent implements OnInit, OnDestroy {
       date_from: queryParams.get('date_from') ?? '',
       date_to: queryParams.get('date_to') ?? '',
       notes_like: queryParams.get('notes_like') ?? '',
-      sort: queryParams.get('sort') ?? 'id',
-      order: queryParams.get('order') ?? 'asc'
+      sort: queryParams.get('sort') ?? 'date_time',
+      order: queryParams.get('order') ?? 'desc'
     });
   }
 
@@ -119,8 +119,8 @@ export class ExpensesComponent implements OnInit, OnDestroy {
     return {
       limit: this.pageResults,
       offset: this.pageNo * this.pageResults,
-      sort: value.sort || 'id',
-      order: (value.order as 'asc' | 'desc') || 'asc',
+      sort: value.sort || 'date_time',
+      order: (value.order as 'asc' | 'desc') || 'desc',
       // Category is scoped by the route on /expenses/category/:id; otherwise
       // allow filtering by category on the general list.
       category: this.categoryId ? null : (value.category || null),
@@ -177,10 +177,10 @@ export class ExpensesComponent implements OnInit, OnDestroy {
         queryParams[key] = value[key];
       }
     }
-    if (value.sort && value.sort !== 'id') {
+    if (value.sort && value.sort !== 'date_time') {
       queryParams['sort'] = value.sort;
     }
-    if (value.order && value.order !== 'asc') {
+    if (value.order && value.order !== 'desc') {
       queryParams['order'] = value.order;
     }
     return queryParams;
@@ -198,7 +198,7 @@ export class ExpensesComponent implements OnInit, OnDestroy {
   clearFilters(): void {
     this.filterForm.reset({
       category: '', date_from: '', date_to: '', notes_like: '',
-      sort: 'id', order: 'asc'
+      sort: 'date_time', order: 'desc'
     });
     this.router.navigate(this.routeCommands(0), { queryParams: {} });
   }

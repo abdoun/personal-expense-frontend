@@ -83,8 +83,8 @@ describe('ExpensesComponent', () => {
     const request = httpMock.expectOne(req => req.url === '/api/expenses/');
     expect(request.request.params.get('limit')).toBe('100');
     expect(request.request.params.get('offset')).toBe('0');
-    expect(request.request.params.get('sort')).toBe('id');
-    expect(request.request.params.get('order')).toBe('asc');
+    expect(request.request.params.get('sort')).toBe('date_time');
+    expect(request.request.params.get('order')).toBe('desc');
     request.flush({ total: 12, limit: 100, offset: 0, items: items(5) });
 
     expect(component.count).toBe(12);
@@ -156,13 +156,13 @@ describe('ExpensesComponent', () => {
     const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
     component.filterForm.setValue({
       category: '', date_from: '', date_to: '',
-      notes_like: 'coffee', sort: 'date_time', order: 'desc'
+      notes_like: 'coffee', sort: 'qty', order: 'asc'
     });
 
     component.applyFilters();
 
     expect(navigate).toHaveBeenCalledWith(['/expenses', 0], {
-      queryParams: { notes_like: 'coffee', sort: 'date_time', order: 'desc' }
+      queryParams: { notes_like: 'coffee', sort: 'qty', order: 'asc' }
     });
   });
 
@@ -171,12 +171,13 @@ describe('ExpensesComponent', () => {
       .flush({ total: 12, limit: 5, offset: 0, items: items(5) });
 
     const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
-    component.filterForm.patchValue({ notes_like: 'coffee', order: 'desc' });
+    component.filterForm.patchValue({ notes_like: 'coffee', order: 'asc', sort: 'qty' });
 
     component.clearFilters();
 
     expect(component.filterForm.value.notes_like).toBe('');
-    expect(component.filterForm.value.order).toBe('asc');
+    expect(component.filterForm.value.order).toBe('desc');
+    expect(component.filterForm.value.sort).toBe('date_time');
     expect(component.filterForm.value.category).toBe('');
     expect(navigate).toHaveBeenCalledWith(['/expenses', 0], { queryParams: {} });
   });
