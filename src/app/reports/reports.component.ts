@@ -51,9 +51,14 @@ export class ReportsComponent implements OnInit, OnDestroy {
   byYear: Row[] = [];
   monthCategoryCats: string[] = [];
   monthCategoryRows: { month: string; values: number[]; total: number }[] = [];
+  monthCategoryAverages: number[] = [];
+  monthCategoryAvgTotal = 0;
 
   totalAmount = 0;
   totalCount = 0;
+  avgPerDay = 0;
+  avgPerMonth = 0;
+  activeDayCount = 0;
 
   selectedMonth = 'all';
   availableMonths: string[] = [];
@@ -158,6 +163,25 @@ export class ReportsComponent implements OnInit, OnDestroy {
     this.totalCount = filtered.length;
     this.totalAmount = filtered.reduce((sum, e) => sum + Number(e.qty || 0), 0);
 
+    const activeDays = new Set<string>();
+    for (const expense of filtered) {
+      const d = this.formatDay(new Date(expense.date_time));
+      if (d !== this.i18n.t('Unknown')) activeDays.add(d);
+    }
+    this.activeDayCount = activeDays.size;
+    this.avgPerDay = this.activeDayCount ? +(this.totalAmount / this.activeDayCount).toFixed(2) : 0;
+    if (this.selectedMonth === 'all') {
+      const months = new Set<string>();
+      for (const expense of filtered) {
+        const mo = this.formatMonth(new Date(expense.date_time));
+        if (mo !== this.i18n.t('Unknown')) months.add(mo);
+      }
+      const monthCount = months.size || 1;
+      this.avgPerMonth = +(this.totalAmount / monthCount).toFixed(2);
+    } else {
+      this.avgPerMonth = this.totalAmount;
+    }
+
     const byCat = new Map<string, Row>();
     const byDay = new Map<string, Row>();
     const byMonth = new Map<string, Row>();
@@ -203,6 +227,12 @@ export class ReportsComponent implements OnInit, OnDestroy {
       const values = this.monthCategoryCats.map(c => m.get(c) || 0);
       return { month, values, total: values.reduce((a, b) => a + b, 0) };
     });
+    const monthCount = this.monthCategoryRows.length || 1;
+    this.monthCategoryAverages = this.monthCategoryCats.map((_, i) => {
+      const sum = this.monthCategoryRows.reduce((a, r) => a + (r.values[i] || 0), 0);
+      return +(sum / monthCount).toFixed(2);
+    });
+    this.monthCategoryAvgTotal = +(this.monthCategoryRows.reduce((a, r) => a + r.total, 0) / monthCount).toFixed(2);
 
     this.buildCalendar();
     this.buildSheet();
