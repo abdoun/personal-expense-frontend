@@ -279,12 +279,17 @@ export class ReportsComponent implements OnInit, OnDestroy {
 
   private formatDay(date: Date): string {
     if (isNaN(date.getTime())) { return this.i18n.t('Unknown'); }
-    return date.toISOString().slice(0, 10);
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
   }
 
   private formatMonth(date: Date): string {
     if (isNaN(date.getTime())) { return this.i18n.t('Unknown'); }
-    return date.toISOString().slice(0, 7);
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    return `${y}-${m}`;
   }
 
   private formatYear(date: Date): string {

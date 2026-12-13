@@ -120,8 +120,14 @@ export class CalendarComponent implements OnInit, OnDestroy {
     for (let i = 0; i < cells.length; i += 7) this.calendarWeeks.push(cells.slice(i, i + 7));
   }
 
-  private formatDay(date: Date): string { return isNaN(date.getTime()) ? this.i18n.t('Unknown') : date.toISOString().slice(0, 10); }
-  private formatMonth(date: Date): string { return isNaN(date.getTime()) ? this.i18n.t('Unknown') : date.toISOString().slice(0, 7); }
+  private formatDay(date: Date): string {
+    if (isNaN(date.getTime())) return this.i18n.t('Unknown');
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  }
+  private formatMonth(date: Date): string {
+    if (isNaN(date.getTime())) return this.i18n.t('Unknown');
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+  }
   categoryName(category: number | string): string {
     const found = this.categories.find(c => c.id === Number(category));
     return found ? found.name : this.i18n.t('Category') + ' ' + category;
