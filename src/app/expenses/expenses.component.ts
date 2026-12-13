@@ -40,7 +40,7 @@ export class ExpensesComponent implements OnInit, OnDestroy {
   success: boolean = false;
 
   count: number = 0;
-  readonly pageResults: number = 50;
+  readonly pageResults: number = 100;
   pageNo: number = 0;
   pages: number = 1;
   loading: boolean = false;
