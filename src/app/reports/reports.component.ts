@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, effect } from '@angular/core';
 import { Router } from '@angular/router';
 import { Chart, registerables } from 'chart.js';
 import { firstValueFrom } from 'rxjs';
@@ -46,7 +46,16 @@ export class ReportsComponent implements OnInit, OnDestroy {
     private expensesService: ExpensesService,
     private categoriesService: CategoriesService,
     public i18n: I18nService
-  ) {}
+  ) {
+    // Rebuild translated labels/charts when the language changes.
+    effect(() => {
+      this.i18n.language();
+      if (this.expenses.length || this.categories.length) {
+        this.buildReports();
+        setTimeout(() => this.drawCharts(), 0);
+      }
+    });
+  }
 
   ngOnInit(): void {
     if (!this.auth.getToken()) {

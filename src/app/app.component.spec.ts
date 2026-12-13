@@ -40,7 +40,7 @@ describe('AppComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     const footer = (fixture.nativeElement as HTMLElement).querySelector('footer')?.textContent ?? '';
-    expect(footer).toContain('عبدالله الأسود');
+    expect(footer).toContain('Abdullah Alaswad');
     expect(footer).toContain('www.abdullah-alaswad.link');
   });
 

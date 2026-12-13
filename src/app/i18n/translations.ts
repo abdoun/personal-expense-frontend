@@ -28,6 +28,7 @@ export const translations: Record<string, Translation> = {
   'privacy notes': { de: 'Datenschutzhinweise', ar: 'ملاحظات الخصوصية', tr: 'gizlilik notları' },
   'for details.': { de: 'für Details.', ar: 'للتفاصيل.', tr: 'için.' },
   'demo application': { de: 'Demo-Anwendung', ar: 'تطبيق تجريبي', tr: 'demo uygulaması' },
+  'Abdullah Alaswad': { de: 'Abdullah Alaswad', ar: 'عبدالله الأسود', tr: 'Abdullah Alaswad' },
 
   // Home
   'A small demo app for recording everyday income and expenses, organizing them into categories, and reviewing where your money goes.': {
@@ -263,5 +264,16 @@ export const translations: Record<string, Translation> = {
   'Unknown': { de: 'Unbekannt', ar: 'غير معروف', tr: 'Bilinmiyor' },
   'Total by category': { de: 'Gesamt nach Kategorie', ar: 'الإجمالي حسب الفئة', tr: 'Kategoriye göre toplam' },
   'Total by month': { de: 'Gesamt nach Monat', ar: 'الإجمالي حسب الشهر', tr: 'Aya göre toplam' },
-  'Total by year': { de: 'Gesamt nach Jahr', ar: 'الإجمالي حسب السنة', tr: 'Yıla göre toplam' }
+  'Total by year': { de: 'Gesamt nach Jahr', ar: 'الإجمالي حسب السنة', tr: 'Yıla göre toplam' },
+
+  // Reports additions
+  'Select month': { de: 'Monat auswählen', ar: 'اختر الشهر', tr: 'Ay seçin' },
+  'All months': { de: 'Alle Monate', ar: 'كل الأشهر', tr: 'Tüm aylar' },
+  'Calendar': { de: 'Kalender', ar: 'التقويم', tr: 'Takvim' },
+  'Sheet': { de: 'Tabelle', ar: 'جدول', tr: 'Tablo' },
+  'Sheet expenses': { de: 'Ausgaben-Tabelle', ar: 'جدول المصروفات', tr: 'Gider tablosu' },
+  'Weekday': { de: 'Wochentag', ar: 'اليوم', tr: 'Gün' },
+  'No expenses for this month.': { de: 'Keine Ausgaben für diesen Monat.', ar: 'لا توجد مصروفات لهذا الشهر.', tr: 'Bu ay için gider yok.' },
+  'Total (all time)': { de: 'Gesamt (gesamt)', ar: 'الإجمالي (الكل)', tr: 'Toplam (tümü)' },
+  'Selected month': { de: 'Ausgewählter Monat', ar: 'الشهر المحدد', tr: 'Seçilen ay' }
 };
