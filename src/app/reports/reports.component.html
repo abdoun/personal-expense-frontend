@@ -110,7 +110,7 @@
     </div>
 
     <div class="col-lg-6 mb-4">
-      <h5>{{ 'By day' | translate }}</h5>
+      <h5>{{ 'By day' | translate }} <small class="text-muted" *ngIf="selectedMonth === 'all'">({{ 'last 30 days' | translate }})</small></h5>
       <table class="table table-sm table-striped">
         <thead><tr><th>{{ 'Day' | translate }}</th><th>{{ 'Count' | translate }}</th><th>{{ 'Total' | translate }}</th></tr></thead>
         <tbody>

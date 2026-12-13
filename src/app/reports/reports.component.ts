@@ -176,7 +176,9 @@ export class ReportsComponent implements OnInit, OnDestroy {
     }
 
     this.byCategory = this.sortRows(Array.from(byCat.values()), true);
-    this.byDay = this.sortRows(Array.from(byDay.values()), false).reverse();
+    const dayRows = this.sortRows(Array.from(byDay.values()), false).reverse();
+    // Avoid dumping months/years of daily rows when viewing all time.
+    this.byDay = this.selectedMonth === 'all' ? dayRows.slice(0, 30) : dayRows;
     this.byMonth = this.sortRows(Array.from(byMonth.values()), false).reverse();
     this.byYear = this.sortRows(Array.from(byYear.values()), false).reverse();
 

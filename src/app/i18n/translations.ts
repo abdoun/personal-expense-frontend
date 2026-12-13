@@ -280,6 +280,7 @@ export const translations: Record<string, Translation> = {
   'All time': { de: 'Gesamte Zeit', ar: 'كل الوقت', tr: 'Tüm zamanlar' },
   'Sheet (Excel view)': { de: 'Tabelle (Excel-Ansicht)', ar: 'جدول (عرض إكسل)', tr: 'Tablo (Excel görünümü)' },
   'Day total': { de: 'Tagessumme', ar: 'مجموع اليوم', tr: 'Gün toplamı' },
+  'last 30 days': { de: 'letzte 30 Tage', ar: 'آخر 30 يومًا', tr: 'son 30 gün' },
   'Mon': { de: 'Mo', ar: 'الاثنين', tr: 'Pzt' },
   'Tue': { de: 'Di', ar: 'الثلاثاء', tr: 'Sal' },
   'Wed': { de: 'Mi', ar: 'الأربعاء', tr: 'Çar' },
