@@ -45,9 +45,9 @@
       <option value="desc">{{ 'Desc' | translate }}</option>
     </select>
   </div>
-  <div class="col-auto">
+  <div class="col-auto d-inline-flex gap-1">
     <button type="submit" class="btn btn-primary btn-sm">{{ 'Apply' | translate }}</button>
-    <button type="button" class="btn btn-outline-secondary btn-sm ms-1" (click)="clearFilters()">{{ 'Clear' | translate }}</button>
+    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="clearFilters()">{{ 'Clear' | translate }}</button>
   </div>
 </form>
 
@@ -80,8 +80,10 @@
     <tbody>
       <tr *ngFor="let expense of expenses">
         <th scope="row">
-          <button (click)="editExpense(expense.id)" class="btn btn-primary btn-sm me-1" data-bs-toggle="modal" data-bs-target="#ModalEdit">{{ 'Edit' | translate }}</button>
-          <button (click)="deleteExpense(expense.id)" id="deleteButton-{{expense.id}}" class="btn btn-primary btn-sm">{{ 'Delete' | translate }}</button>
+          <div class="d-inline-flex gap-1 flex-wrap">
+            <button (click)="editExpense(expense.id)" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#ModalEdit">{{ 'Edit' | translate }}</button>
+            <button (click)="deleteExpense(expense.id)" id="deleteButton-{{expense.id}}" class="btn btn-primary btn-sm">{{ 'Delete' | translate }}</button>
+          </div>
         </th>
         <td><span [ngClass]="expense.qty < 0 ? 'badge bg-danger' : 'badge bg-success'">{{ expense.qty }}</span></td>
         <td>{{ expense.date_time }}</td>

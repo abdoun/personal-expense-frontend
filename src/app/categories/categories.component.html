@@ -13,8 +13,10 @@
   <tbody>
     <tr *ngFor="let category of categories">
       <th scope="row">
-        <button (click)="editCategory(category.id)" class="btn btn-primary me-1" data-bs-toggle="modal" data-bs-target="#ModalEdit">{{ 'Edit' | translate }}</button>
-        <button (click)="deleteCategory(category.id)" id="deleteButton-{{category.id}}" class="btn btn-danger"> - </button>
+        <div class="d-inline-flex gap-1 flex-wrap">
+          <button (click)="editCategory(category.id)" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#ModalEdit">{{ 'Edit' | translate }}</button>
+          <button (click)="deleteCategory(category.id)" id="deleteButton-{{category.id}}" class="btn btn-danger"> - </button>
+        </div>
       </th>
       <td>{{ category.name }}</td>
       <td>{{ category.notes }}</td>
