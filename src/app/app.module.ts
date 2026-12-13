@@ -13,6 +13,8 @@ import { authInterceptor } from './auth.interceptor';
 import { HomeComponent } from './home/home.component';
 import { ContactComponent } from './contact/contact.component';
 import { ReportsComponent } from './reports/reports.component';
+import { CalendarComponent } from './calendar/calendar.component';
+import { SheetComponent } from './sheet/sheet.component';
 import { TranslatePipe } from './i18n/translate.pipe';
 
 @NgModule({
@@ -24,7 +26,9 @@ import { TranslatePipe } from './i18n/translate.pipe';
     ExpensesComponent,
     HomeComponent,
     ContactComponent,
-    ReportsComponent
+    ReportsComponent,
+    CalendarComponent,
+    SheetComponent
   ],
   imports: [
     BrowserModule,

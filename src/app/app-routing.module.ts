@@ -6,6 +6,8 @@ import { ExpensesComponent } from './expenses/expenses.component';
 import { HomeComponent } from './home/home.component';
 import { ContactComponent } from './contact/contact.component';
 import { ReportsComponent } from './reports/reports.component';
+import { CalendarComponent } from './calendar/calendar.component';
+import { SheetComponent } from './sheet/sheet.component';
 
 
 const routes: Routes = [
@@ -18,7 +20,9 @@ const routes: Routes = [
   { path: 'expenses/:pageNo', component: ExpensesComponent },
   { path: 'expenses/category/:categoryId', component: ExpensesComponent },
   { path: 'expenses/category/:categoryId/:pageNo', component: ExpensesComponent },
-  { path: 'reports', component: ReportsComponent }
+  { path: 'reports', component: ReportsComponent },
+  { path: 'calendar', component: CalendarComponent },
+  { path: 'sheet', component: SheetComponent }
 
 ];
 

@@ -30,6 +30,12 @@
             <a class="nav-link" routerLink="/reports">{{ 'Reports' | translate }}</a>
           </li>
           <li class="nav-item">
+            <a class="nav-link" routerLink="/calendar">{{ 'Calendar' | translate }}</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/sheet">{{ 'Sheet' | translate }}</a>
+          </li>
+          <li class="nav-item">
             <a class="nav-link" routerLink="/userarea">{{ (isLoggedIn() ? 'My account' : 'Login') | translate }}</a>
           </li>
           <li class="nav-item" *ngIf="!isLoggedIn()">

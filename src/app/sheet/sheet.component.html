@@ -1,0 +1,46 @@
+<h3>{{ 'Sheet (Excel view)' | translate }}</h3>
+
+<div class="row mb-3">
+  <div class="col-md-4">
+    <label for="monthFilter" class="form-label">{{ 'Select month' | translate }}</label>
+    <select id="monthFilter" class="form-select form-select-sm" [value]="selectedMonth" (change)="onMonthChange($any($event.target).value)">
+      <option *ngFor="let m of availableMonths" [value]="m">{{m}}</option>
+    </select>
+  </div>
+</div>
+
+<div *ngIf="loading" class="alert alert-info">{{ 'Loading report data...' | translate }}</div>
+<div *ngIf="error" class="alert alert-danger">{{error}}</div>
+
+<div class="card mb-4" *ngIf="!loading && !error && selectedMonth">
+  <div class="card-body">
+    <h5 class="card-title">{{ 'Sheet (Excel view)' | translate }} — {{selectedMonth}}</h5>
+    <div class="table-responsive">
+      <table class="table table-sm table-bordered sheet-table">
+        <thead>
+          <tr>
+            <th>{{ 'Day' | translate }}</th>
+            <th>{{ 'Weekday' | translate }}</th>
+            <th *ngFor="let cat of sheetCategories">{{cat}}</th>
+            <th>{{ 'Day total' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of sheetRows">
+            <td>{{row.day}}</td>
+            <td>{{row.weekday}}</td>
+            <td *ngFor="let v of row.values" [class.text-muted]="v === null">{{ v === null ? '' : v }}</td>
+            <td class="fw-semibold">{{ row.total !== 0 ? row.total : '' }}</td>
+          </tr>
+        </tbody>
+        <tfoot *ngIf="sheetRows.length">
+          <tr class="fw-semibold">
+            <td colspan="2">{{ 'Total' | translate }}</td>
+            <td *ngFor="let t of sheetColumnTotals">{{ t !== 0 ? t : '' }}</td>
+            <td>{{ sheetGrandTotal }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>

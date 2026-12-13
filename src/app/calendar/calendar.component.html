@@ -1,0 +1,42 @@
+<h3>{{ 'Calendar' | translate }}</h3>
+
+<div class="row mb-3">
+  <div class="col-md-4">
+    <label for="monthFilter" class="form-label">{{ 'Select month' | translate }}</label>
+    <select id="monthFilter" class="form-select form-select-sm" [value]="selectedMonth" (change)="onMonthChange($any($event.target).value)">
+      <option *ngFor="let m of availableMonths" [value]="m">{{m}}</option>
+    </select>
+  </div>
+</div>
+
+<div *ngIf="loading" class="alert alert-info">{{ 'Loading report data...' | translate }}</div>
+<div *ngIf="error" class="alert alert-danger">{{error}}</div>
+
+<div class="card mb-4" *ngIf="!loading && !error && selectedMonth">
+  <div class="card-body">
+    <h5 class="card-title">{{ 'Calendar' | translate }} — {{selectedMonth}}</h5>
+    <div class="table-responsive">
+      <table class="table table-bordered table-sm calendar-table">
+        <thead>
+          <tr>
+            <th>{{ 'Mon' | translate }}</th><th>{{ 'Tue' | translate }}</th><th>{{ 'Wed' | translate }}</th>
+            <th>{{ 'Thu' | translate }}</th><th>{{ 'Fri' | translate }}</th><th>{{ 'Sat' | translate }}</th><th>{{ 'Sun' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let week of calendarWeeks">
+            <td *ngFor="let cell of week" [class.calendar-empty]="!cell.day" [class.table-light]="cell.day && !cell.items.length">
+              <div *ngIf="cell.day" class="calendar-day">{{cell.day}}</div>
+              <div *ngFor="let item of cell.items" class="calendar-item">
+                <span class="calendar-cat">{{item.category}}</span>
+                <span class="calendar-amt" [class.text-danger]="item.amount < 0" [class.text-success]="item.amount >= 0">{{item.amount}}</span>
+              </div>
+              <div *ngIf="cell.day && cell.items.length > 1" class="calendar-total">{{ 'Total' | translate }}: {{cell.total}}</div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p *ngIf="!calendarWeeks.length" class="text-muted mb-0">{{ 'No expenses for this month.' | translate }}</p>
+  </div>
+</div>
