@@ -284,6 +284,7 @@ export const translations: Record<string, Translation> = {
   'Export data': { de: 'Daten exportieren', ar: 'تصدير البيانات', tr: 'Verileri dışa aktar' },
   'Exporting...': { de: 'Exportieren...', ar: 'جارٍ التصدير...', tr: 'Dışa aktarılıyor...' },
   'By month / by category': { de: 'Nach Monat / Kategorie', ar: 'حسب الشهر / الفئة', tr: 'Aya / kategoriye göre' },
+  'By month (total)': { de: 'Nach Monat (Gesamt)', ar: 'حسب الشهر (الإجمالي)', tr: 'Aya göre (toplam)' },
   'Security check:': { de: 'Sicherheitsprüfung:', ar: 'التحقق الأمني:', tr: 'Güvenlik kontrolü:' },
   'Refresh': { de: 'Aktualisieren', ar: 'تحديث', tr: 'Yenile' },
   'Type the characters': { de: 'Zeichen eingeben', ar: 'اكتب الأحرف', tr: 'Karakterleri yazın' },

@@ -57,6 +57,14 @@
 
   <div class="card mb-4">
     <div class="card-body">
+      <h5 class="card-title">{{ 'By month (total)' | translate }}</h5>
+      <canvas id="chartByMonthTotal"></canvas>
+      <p *ngIf="!byMonth.length" class="text-muted mb-0">{{ 'No data.' | translate }}</p>
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-body">
       <h5 class="card-title">{{ 'By month (chart)' | translate }}</h5>
       <canvas id="chartByMonth"></canvas>
       <p *ngIf="!monthCategoryRows.length" class="text-muted mb-0">{{ 'No data.' | translate }}</p>

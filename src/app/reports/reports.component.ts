@@ -347,6 +347,26 @@ export class ReportsComponent implements OnInit, OnDestroy {
         }));
       }
 
+      const monthTotalCanvas = document.getElementById('chartByMonthTotal') as HTMLCanvasElement | null;
+      if (monthTotalCanvas && this.byMonth.length) {
+        const rows = [...this.byMonth].reverse();
+        this.charts.push(new Chart(monthTotalCanvas, {
+          type: 'line',
+          data: {
+            labels: rows.map(r => r.label),
+            datasets: [{
+              label: this.i18n.t('Total by month'),
+              data: rows.map(r => r.total),
+              borderColor: '#198754',
+              backgroundColor: 'rgba(25,135,84,0.2)',
+              fill: true,
+              tension: 0.2
+            }]
+          },
+          options: { responsive: true, plugins: { legend: { display: true } } }
+        }));
+      }
+
       const monthCanvas = document.getElementById('chartByMonth') as HTMLCanvasElement | null;
       if (monthCanvas && this.monthCategoryRows.length) {
         const palette = ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#6f42c1', '#20c997', '#fd7e14', '#0dcaf0', '#6c757d', '#6610f2', '#d63384', '#343a40'];
