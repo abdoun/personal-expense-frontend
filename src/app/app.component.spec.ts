@@ -44,16 +44,13 @@ describe('AppComponent', () => {
     expect(footer).toContain('www.abdullah-alaswad.link');
   });
 
-  it('should show Login and Sign up when logged out', async () => {
+  it('should show only public links when logged out', async () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     await fixture.whenStable();
     const links = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.navbar-nav a'))
       .map(a => a.textContent?.trim());
-    expect(links).toContain('Login');
-    expect(links).toContain('Sign up');
-    const categoriesIndex = links.indexOf('Categories');
-    expect(links[categoriesIndex + 1]).toBe('Expenses');
+    expect(links).toEqual(['Home', 'Login', 'Sign up', 'Contact']);
   });
 
   it('should hide Sign up when logged in', async () => {

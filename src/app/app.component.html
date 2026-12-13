@@ -20,19 +20,19 @@
           <li class="nav-item">
             <a class="nav-link" routerLink="/">{{ 'Home' | translate }}</a>
           </li>
-          <li class="nav-item">
+          <li class="nav-item" *ngIf="isLoggedIn()">
             <a class="nav-link" routerLink="/categories">{{ 'Categories' | translate }}</a>
           </li>
-          <li class="nav-item">
+          <li class="nav-item" *ngIf="isLoggedIn()">
             <a class="nav-link" routerLink="/expenses">{{ 'Expenses' | translate }}</a>
           </li>
-          <li class="nav-item">
+          <li class="nav-item" *ngIf="isLoggedIn()">
             <a class="nav-link" routerLink="/reports">{{ 'Reports' | translate }}</a>
           </li>
-          <li class="nav-item">
+          <li class="nav-item" *ngIf="isLoggedIn()">
             <a class="nav-link" routerLink="/calendar">{{ 'Calendar' | translate }}</a>
           </li>
-          <li class="nav-item">
+          <li class="nav-item" *ngIf="isLoggedIn()">
             <a class="nav-link" routerLink="/sheet">{{ 'Sheet' | translate }}</a>
           </li>
           <li class="nav-item">
