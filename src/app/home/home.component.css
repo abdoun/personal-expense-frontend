@@ -1,0 +1,10 @@
+/* Keep the hero buttons at the normal Bootstrap size on small screens, and
+   only use the large size where there is room for it. */
+@media (min-width: 576px) {
+  .hero-btn {
+    padding: 0.5rem 1rem;
+    font-size: 1.25rem;
+    line-height: 1.5;
+    border-radius: 0.3rem;
+  }
+}
