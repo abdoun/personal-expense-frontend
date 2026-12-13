@@ -275,5 +275,16 @@ export const translations: Record<string, Translation> = {
   'Weekday': { de: 'Wochentag', ar: 'اليوم', tr: 'Gün' },
   'No expenses for this month.': { de: 'Keine Ausgaben für diesen Monat.', ar: 'لا توجد مصروفات لهذا الشهر.', tr: 'Bu ay için gider yok.' },
   'Total (all time)': { de: 'Gesamt (gesamt)', ar: 'الإجمالي (الكل)', tr: 'Toplam (tümü)' },
-  'Selected month': { de: 'Ausgewählter Monat', ar: 'الشهر المحدد', tr: 'Seçilen ay' }
+  'Selected month': { de: 'Ausgewählter Monat', ar: 'الشهر المحدد', tr: 'Seçilen ay' },
+  'Month filter': { de: 'Monatsfilter', ar: 'تصفية حسب الشهر', tr: 'Ay filtresi' },
+  'All time': { de: 'Gesamte Zeit', ar: 'كل الوقت', tr: 'Tüm zamanlar' },
+  'Sheet (Excel view)': { de: 'Tabelle (Excel-Ansicht)', ar: 'جدول (عرض إكسل)', tr: 'Tablo (Excel görünümü)' },
+  'Day total': { de: 'Tagessumme', ar: 'مجموع اليوم', tr: 'Gün toplamı' },
+  'Mon': { de: 'Mo', ar: 'الاثنين', tr: 'Pzt' },
+  'Tue': { de: 'Di', ar: 'الثلاثاء', tr: 'Sal' },
+  'Wed': { de: 'Mi', ar: 'الأربعاء', tr: 'Çar' },
+  'Thu': { de: 'Do', ar: 'الخميس', tr: 'Per' },
+  'Fri': { de: 'Fr', ar: 'الجمعة', tr: 'Cum' },
+  'Sat': { de: 'Sa', ar: 'السبت', tr: 'Cmt' },
+  'Sun': { de: 'So', ar: 'الأحد', tr: 'Paz' }
 };

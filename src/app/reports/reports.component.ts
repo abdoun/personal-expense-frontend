@@ -17,6 +17,21 @@ interface Row {
   count: number;
 }
 
+interface CalendarCell {
+  day: number | null;
+  date: string;
+  items: { category: string; amount: number }[];
+  total: number;
+}
+
+interface SheetRow {
+  day: number;
+  weekday: string;
+  date: string;
+  values: (number | null)[];
+  total: number;
+}
+
 @Component({
   standalone: false,
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -37,6 +52,17 @@ export class ReportsComponent implements OnInit, OnDestroy {
 
   totalAmount = 0;
   totalCount = 0;
+
+  selectedMonth = 'all';
+  availableMonths: string[] = [];
+
+  // Calendar / sheet use a concrete month (selectedMonth or latest available)
+  displayMonth = '';
+  calendarWeeks: CalendarCell[][] = [];
+  sheetCategories: string[] = [];
+  sheetRows: SheetRow[] = [];
+  sheetColumnTotals: number[] = [];
+  sheetGrandTotal = 0;
 
   private charts: Chart[] = [];
 
@@ -108,33 +134,131 @@ export class ReportsComponent implements OnInit, OnDestroy {
     return all;
   }
 
+  onMonthChange(value: string): void {
+    this.selectedMonth = value;
+    this.buildReports();
+    setTimeout(() => this.drawCharts(), 0);
+  }
+
   private buildReports(): void {
-    this.totalCount = this.expenses.length;
-    this.totalAmount = this.expenses.reduce((sum, e) => sum + Number(e.qty || 0), 0);
+    const allMonths = new Set<string>();
+    for (const expense of this.expenses) {
+      const month = this.formatMonth(new Date(expense.date_time));
+      if (month !== this.i18n.t('Unknown')) allMonths.add(month);
+    }
+    this.availableMonths = Array.from(allMonths).sort().reverse();
+    this.displayMonth = this.selectedMonth !== 'all' ? this.selectedMonth : (this.availableMonths[0] || '');
+
+    const filtered = this.selectedMonth === 'all'
+      ? this.expenses
+      : this.expenses.filter(e => this.formatMonth(new Date(e.date_time)) === this.selectedMonth);
+
+    this.totalCount = filtered.length;
+    this.totalAmount = filtered.reduce((sum, e) => sum + Number(e.qty || 0), 0);
 
     const byCat = new Map<string, Row>();
     const byDay = new Map<string, Row>();
     const byMonth = new Map<string, Row>();
     const byYear = new Map<string, Row>();
 
+    for (const expense of filtered) {
+      const amount = Number(expense.qty || 0);
+      const date = new Date(expense.date_time);
+      this.add(byCat, this.categoryName(expense.category), amount);
+      this.add(byDay, this.formatDay(date), amount);
+    }
+    // Month/year summaries always show the full picture so the selector is useful.
     for (const expense of this.expenses) {
       const amount = Number(expense.qty || 0);
       const date = new Date(expense.date_time);
-      const day = this.formatDay(date);
-      const month = this.formatMonth(date);
-      const year = this.formatYear(date);
-      const cat = this.categoryName(expense.category);
-
-      this.add(byCat, cat, amount);
-      this.add(byDay, day, amount);
-      this.add(byMonth, month, amount);
-      this.add(byYear, year, amount);
+      this.add(byMonth, this.formatMonth(date), amount);
+      this.add(byYear, this.formatYear(date), amount);
     }
 
     this.byCategory = this.sortRows(Array.from(byCat.values()), true);
     this.byDay = this.sortRows(Array.from(byDay.values()), false).reverse();
     this.byMonth = this.sortRows(Array.from(byMonth.values()), false).reverse();
     this.byYear = this.sortRows(Array.from(byYear.values()), false).reverse();
+
+    this.buildCalendar();
+    this.buildSheet();
+  }
+
+  private buildCalendar(): void {
+    this.calendarWeeks = [];
+    if (!this.displayMonth) return;
+    const [y, m] = this.displayMonth.split('-').map(Number);
+    if (!y || !m) return;
+    const first = new Date(y, m - 1, 1);
+    const daysInMonth = new Date(y, m, 0).getDate();
+    // Monday-first offset (0=Mon..6=Sun)
+    const startOffset = (first.getDay() + 6) % 7;
+
+    const byDate = new Map<string, { category: string; amount: number }[]>();
+    for (const expense of this.expenses) {
+      const date = new Date(expense.date_time);
+      const month = this.formatMonth(date);
+      if (month !== this.displayMonth) continue;
+      const day = this.formatDay(date);
+      const list = byDate.get(day) || [];
+      list.push({ category: this.categoryName(expense.category), amount: Number(expense.qty || 0) });
+      byDate.set(day, list);
+    }
+
+    const cells: CalendarCell[] = [];
+    for (let i = 0; i < startOffset; i++) {
+      cells.push({ day: null, date: '', items: [], total: 0 });
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const date = `${this.displayMonth}-${String(d).padStart(2, '0')}`;
+      const items = byDate.get(date) || [];
+      const total = items.reduce((s, it) => s + it.amount, 0);
+      cells.push({ day: d, date, items, total });
+    }
+    while (cells.length % 7 !== 0) {
+      cells.push({ day: null, date: '', items: [], total: 0 });
+    }
+    for (let i = 0; i < cells.length; i += 7) {
+      this.calendarWeeks.push(cells.slice(i, i + 7));
+    }
+  }
+
+  private buildSheet(): void {
+    this.sheetCategories = [];
+    this.sheetRows = [];
+    this.sheetColumnTotals = [];
+    this.sheetGrandTotal = 0;
+    if (!this.displayMonth) return;
+    const [y, m] = this.displayMonth.split('-').map(Number);
+    if (!y || !m) return;
+    const daysInMonth = new Date(y, m, 0).getDate();
+
+    const monthExpenses = this.expenses.filter(e => this.formatMonth(new Date(e.date_time)) === this.displayMonth);
+    const usedCats = new Set<string>();
+    for (const e of monthExpenses) usedCats.add(this.categoryName(e.category));
+    // Keep a stable, readable order: known categories first, then any others.
+    const ordered = this.categories.map(c => c.name).filter(n => usedCats.has(n));
+    for (const name of Array.from(usedCats)) {
+      if (!ordered.includes(name)) ordered.push(name);
+    }
+    this.sheetCategories = ordered;
+    this.sheetColumnTotals = ordered.map(() => 0);
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const date = `${this.displayMonth}-${String(d).padStart(2, '0')}`;
+      const values = ordered.map(() => null as number | null);
+      const dayExpenses = monthExpenses.filter(e => this.formatDay(new Date(e.date_time)) === date);
+      for (const e of dayExpenses) {
+        const idx = ordered.indexOf(this.categoryName(e.category));
+        if (idx >= 0) values[idx] = (values[idx] || 0) + Number(e.qty || 0);
+      }
+      let total = 0;
+      values.forEach((v, i) => { if (v !== null) { total += v; this.sheetColumnTotals[i] += v; } });
+      const dt = new Date(y, m - 1, d);
+      const weekday = dt.toLocaleDateString(this.i18n.language(), { weekday: 'short' });
+      this.sheetRows.push({ day: d, weekday, date, values, total });
+    }
+    this.sheetGrandTotal = this.sheetColumnTotals.reduce((a, b) => a + b, 0);
   }
 
   private add(map: Map<string, Row>, label: string, amount: number): void {
