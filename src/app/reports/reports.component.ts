@@ -49,6 +49,8 @@ export class ReportsComponent implements OnInit, OnDestroy {
   byDay: Row[] = [];
   byMonth: Row[] = [];
   byYear: Row[] = [];
+  monthCategoryCats: string[] = [];
+  monthCategoryRows: { month: string; values: number[]; total: number }[] = [];
 
   totalAmount = 0;
   totalCount = 0;
@@ -181,6 +183,26 @@ export class ReportsComponent implements OnInit, OnDestroy {
     this.byDay = this.selectedMonth === 'all' ? dayRows.slice(0, 30) : dayRows;
     this.byMonth = this.sortRows(Array.from(byMonth.values()), false).reverse();
     this.byYear = this.sortRows(Array.from(byYear.values()), false).reverse();
+
+    // Month x category totals (all time, like byMonth).
+    const monthCatMap = new Map<string, Map<string, number>>();
+    for (const expense of this.expenses) {
+      const month = this.formatMonth(new Date(expense.date_time));
+      if (month === this.i18n.t('Unknown')) continue;
+      const cat = this.categoryName(expense.category);
+      if (!monthCatMap.has(month)) monthCatMap.set(month, new Map<string, number>());
+      const m = monthCatMap.get(month)!;
+      m.set(cat, (m.get(cat) || 0) + Number(expense.qty || 0));
+    }
+    const usedMonthCats = new Set<string>();
+    for (const m of monthCatMap.values()) for (const k of Array.from(m.keys())) usedMonthCats.add(k);
+    this.monthCategoryCats = this.categories.map(c => c.name).filter(n => usedMonthCats.has(n));
+    for (const n of Array.from(usedMonthCats)) { if (!this.monthCategoryCats.includes(n)) this.monthCategoryCats.push(n); }
+    this.monthCategoryRows = Array.from(monthCatMap.keys()).sort().map(month => {
+      const m = monthCatMap.get(month)!;
+      const values = this.monthCategoryCats.map(c => m.get(c) || 0);
+      return { month, values, total: values.reduce((a, b) => a + b, 0) };
+    });
 
     this.buildCalendar();
     this.buildSheet();
@@ -326,21 +348,24 @@ export class ReportsComponent implements OnInit, OnDestroy {
       }
 
       const monthCanvas = document.getElementById('chartByMonth') as HTMLCanvasElement | null;
-      if (monthCanvas && this.byMonth.length) {
+      if (monthCanvas && this.monthCategoryRows.length) {
+        const palette = ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#6f42c1', '#20c997', '#fd7e14', '#0dcaf0', '#6c757d', '#6610f2', '#d63384', '#198754'];
+        const datasets = this.monthCategoryCats.map((cat, i) => ({
+          label: cat,
+          data: this.monthCategoryRows.map(r => r.values[i] || 0),
+          backgroundColor: palette[i % palette.length]
+        }));
         this.charts.push(new Chart(monthCanvas, {
-          type: 'line',
+          type: 'bar',
           data: {
-            labels: this.byMonth.map(r => r.label),
-            datasets: [{
-              label: this.i18n.t('Total by month'),
-              data: this.byMonth.map(r => r.total),
-              borderColor: '#198754',
-              backgroundColor: 'rgba(25,135,84,0.2)',
-              fill: true,
-              tension: 0.2
-            }]
+            labels: this.monthCategoryRows.map(r => r.month),
+            datasets
           },
-          options: { responsive: true, plugins: { legend: { display: true } } }
+          options: {
+            responsive: true,
+            plugins: { legend: { display: true } },
+            scales: { x: { stacked: true }, y: { stacked: true } }
+          }
         }));
       }
 

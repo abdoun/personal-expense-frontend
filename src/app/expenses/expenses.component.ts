@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, ParamMap, Params, Router } from '@angular/router';
-import { combineLatest, Subscription } from 'rxjs';
+import { combineLatest, Subscription, firstValueFrom } from 'rxjs';
 import { ExpensesService } from '../expenses.service';
 import { Expense } from '../Expense';
 import { AuthService } from '../auth.service';
@@ -44,12 +44,11 @@ export class ExpensesComponent implements OnInit, OnDestroy {
   pageNo: number = 0;
   pages: number = 1;
   loading: boolean = false;
+  exporting: boolean = false;
 
   // Values match the backend's allow-listed filter/sort parameter names.
   filterForm = new FormGroup({
     category: new FormControl(''),
-    qty_min: new FormControl(''),
-    qty_max: new FormControl(''),
     date_from: new FormControl(''),
     date_to: new FormControl(''),
     notes_like: new FormControl(''),
@@ -107,8 +106,6 @@ export class ExpensesComponent implements OnInit, OnDestroy {
   private syncFilterForm(queryParams: ParamMap): void {
     this.filterForm.setValue({
       category: queryParams.get('category') ?? '',
-      qty_min: queryParams.get('qty_min') ?? '',
-      qty_max: queryParams.get('qty_max') ?? '',
       date_from: queryParams.get('date_from') ?? '',
       date_to: queryParams.get('date_to') ?? '',
       notes_like: queryParams.get('notes_like') ?? '',
@@ -127,8 +124,6 @@ export class ExpensesComponent implements OnInit, OnDestroy {
       // Category is scoped by the route on /expenses/category/:id; otherwise
       // allow filtering by category on the general list.
       category: this.categoryId ? null : (value.category || null),
-      qty_min: value.qty_min || null,
-      qty_max: value.qty_max || null,
       date_from: value.date_from || null,
       date_to: value.date_to || null,
       notes_like: value.notes_like || null
@@ -177,7 +172,7 @@ export class ExpensesComponent implements OnInit, OnDestroy {
     if (!this.categoryId && value.category) {
       queryParams['category'] = value.category;
     }
-    for (const key of ['qty_min', 'qty_max', 'date_from', 'date_to', 'notes_like']) {
+    for (const key of ['date_from', 'date_to', 'notes_like']) {
       if (value[key]) {
         queryParams[key] = value[key];
       }
@@ -202,10 +197,50 @@ export class ExpensesComponent implements OnInit, OnDestroy {
 
   clearFilters(): void {
     this.filterForm.reset({
-      category: '', qty_min: '', qty_max: '', date_from: '', date_to: '', notes_like: '',
+      category: '', date_from: '', date_to: '', notes_like: '',
       sort: 'id', order: 'asc'
     });
     this.router.navigate(this.routeCommands(0), { queryParams: {} });
+  }
+
+  async exportData(): Promise<void> {
+    this.exporting = true;
+    try {
+      const base = this.listParams();
+      const all: Expense[] = [];
+      let offset = 0;
+      let total = 0;
+      do {
+        const params: ListParams = { ...base, limit: 100, offset };
+        const result = await firstValueFrom(
+          this.categoryId
+            ? this.expensesService.getExpensesByCategoryId(this.categoryId, params)
+            : this.expensesService.getAllExpenses(params)
+        );
+        const items = result?.items || [];
+        total = typeof result?.total === 'number' ? result.total : items.length;
+        all.push(...items);
+        offset += 100;
+        if (offset > 5000) break;
+      } while (all.length < total);
+
+      const header = ['id', 'date_time', 'category', 'qty', 'notes'];
+      const escape = (v: unknown) => {
+        const s = String(v ?? '');
+        return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      };
+      const rows = all.map(e => [e.id, e.date_time, this.categoryLabel(e), e.qty, e.notes].map(escape).join(','));
+      const csv = [header.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'expenses.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    } finally {
+      this.exporting = false;
+    }
   }
 
   getCategories(): void {

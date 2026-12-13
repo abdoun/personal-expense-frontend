@@ -120,13 +120,12 @@ describe('ExpensesComponent', () => {
       .flush({ total: 12, limit: 5, offset: 0, items: items(5) });
 
     queryParams.next(convertToParamMap({
-      notes_like: 'coffee', qty_min: '-20', date_from: '2026-01-01',
+      notes_like: 'coffee', date_from: '2026-01-01',
       sort: 'qty', order: 'desc'
     }));
 
     const request = httpMock.expectOne(req => req.url === '/api/expenses/');
     expect(request.request.params.get('notes_like')).toBe('coffee');
-    expect(request.request.params.get('qty_min')).toBe('-20');
     expect(request.request.params.get('date_from')).toBe('2026-01-01');
     expect(request.request.params.get('sort')).toBe('qty');
     expect(request.request.params.get('order')).toBe('desc');
@@ -156,14 +155,14 @@ describe('ExpensesComponent', () => {
 
     const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
     component.filterForm.setValue({
-      category: '', qty_min: '', qty_max: '-5', date_from: '', date_to: '',
+      category: '', date_from: '', date_to: '',
       notes_like: 'coffee', sort: 'date_time', order: 'desc'
     });
 
     component.applyFilters();
 
     expect(navigate).toHaveBeenCalledWith(['/expenses', 0], {
-      queryParams: { qty_max: '-5', notes_like: 'coffee', sort: 'date_time', order: 'desc' }
+      queryParams: { notes_like: 'coffee', sort: 'date_time', order: 'desc' }
     });
   });
 

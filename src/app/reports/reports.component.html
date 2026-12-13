@@ -59,7 +59,32 @@
     <div class="card-body">
       <h5 class="card-title">{{ 'By month (chart)' | translate }}</h5>
       <canvas id="chartByMonth"></canvas>
-      <p *ngIf="!byMonth.length" class="text-muted mb-0">{{ 'No data.' | translate }}</p>
+      <p *ngIf="!monthCategoryRows.length" class="text-muted mb-0">{{ 'No data.' | translate }}</p>
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <h5 class="card-title">{{ 'By month / by category' | translate }}</h5>
+      <div class="table-responsive">
+        <table class="table table-sm table-striped table-bordered">
+          <thead>
+            <tr>
+              <th>{{ 'Month' | translate }}</th>
+              <th *ngFor="let cat of monthCategoryCats">{{cat}}</th>
+              <th>{{ 'Total' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of monthCategoryRows">
+              <td>{{row.month}}</td>
+              <td *ngFor="let v of row.values">{{ v !== 0 ? v : '' }}</td>
+              <td class="fw-semibold">{{row.total}}</td>
+            </tr>
+            <tr *ngIf="!monthCategoryRows.length"><td [attr.colspan]="monthCategoryCats.length + 2" class="text-muted">{{ 'No data.' | translate }}</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 

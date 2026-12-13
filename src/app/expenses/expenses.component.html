@@ -13,14 +13,6 @@
     <input id="notes_like" type="text" class="form-control form-control-sm" formControlName="notes_like" [placeholder]="'Search notes' | translate">
   </div>
   <div class="col-md-2">
-    <label for="qty_min" class="form-label">{{ 'Min quantity' | translate }}</label>
-    <input id="qty_min" type="number" class="form-control form-control-sm" formControlName="qty_min" [placeholder]="'Min' | translate">
-  </div>
-  <div class="col-md-2">
-    <label for="qty_max" class="form-label">{{ 'Max quantity' | translate }}</label>
-    <input id="qty_max" type="number" class="form-control form-control-sm" formControlName="qty_max" [placeholder]="'Max' | translate">
-  </div>
-  <div class="col-md-2">
     <label for="date_from" class="form-label">{{ 'Date from' | translate }}</label>
     <input id="date_from" type="date" class="form-control form-control-sm" formControlName="date_from">
   </div>
@@ -48,6 +40,7 @@
   <div class="col-auto d-inline-flex gap-1">
     <button type="submit" class="btn btn-primary btn-sm">{{ 'Apply' | translate }}</button>
     <button type="button" class="btn btn-outline-secondary btn-sm" (click)="clearFilters()">{{ 'Clear' | translate }}</button>
+    <button type="button" class="btn btn-outline-success btn-sm" (click)="exportData()" [disabled]="exporting">{{ (exporting ? 'Exporting...' : 'Export data') | translate }}</button>
   </div>
 </form>
 
