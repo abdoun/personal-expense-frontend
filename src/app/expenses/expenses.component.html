@@ -1,87 +1,87 @@
-<h3>Browse Expenses <small *ngIf="categoryId" class="text-muted">— {{categoryName || categoryId}}</small></h3>
+<h3>{{ 'Browse Expenses' | translate }} <small *ngIf="categoryId" class="text-muted">— {{categoryName || categoryId}}</small></h3>
 
 <form class="row g-2 mb-3 align-items-end" [formGroup]="filterForm" (ngSubmit)="applyFilters()">
   <div class="col-md-2" *ngIf="!categoryId">
-    <label for="category" class="form-label">Category</label>
+    <label for="category" class="form-label">{{ 'Category' | translate }}</label>
     <select id="category" class="form-select form-select-sm" formControlName="category" (change)="applyFilters()">
-      <option value="">All categories</option>
+      <option value="">{{ 'All categories' | translate }}</option>
       <option *ngFor="let c of categories" [value]="c.id">{{c.name}}</option>
     </select>
   </div>
   <div class="col-md-3">
-    <label for="notes_like" class="form-label">Notes contains</label>
-    <input id="notes_like" type="text" class="form-control form-control-sm" formControlName="notes_like" placeholder="Search notes">
+    <label for="notes_like" class="form-label">{{ 'Notes contains' | translate }}</label>
+    <input id="notes_like" type="text" class="form-control form-control-sm" formControlName="notes_like" [placeholder]="'Search notes' | translate">
   </div>
   <div class="col-md-2">
-    <label for="qty_min" class="form-label">Min quantity</label>
-    <input id="qty_min" type="number" class="form-control form-control-sm" formControlName="qty_min" placeholder="Min">
+    <label for="qty_min" class="form-label">{{ 'Min quantity' | translate }}</label>
+    <input id="qty_min" type="number" class="form-control form-control-sm" formControlName="qty_min" [placeholder]="'Min' | translate">
   </div>
   <div class="col-md-2">
-    <label for="qty_max" class="form-label">Max quantity</label>
-    <input id="qty_max" type="number" class="form-control form-control-sm" formControlName="qty_max" placeholder="Max">
+    <label for="qty_max" class="form-label">{{ 'Max quantity' | translate }}</label>
+    <input id="qty_max" type="number" class="form-control form-control-sm" formControlName="qty_max" [placeholder]="'Max' | translate">
   </div>
   <div class="col-md-2">
-    <label for="date_from" class="form-label">Date from</label>
+    <label for="date_from" class="form-label">{{ 'Date from' | translate }}</label>
     <input id="date_from" type="date" class="form-control form-control-sm" formControlName="date_from">
   </div>
   <div class="col-md-2">
-    <label for="date_to" class="form-label">Date to</label>
+    <label for="date_to" class="form-label">{{ 'Date to' | translate }}</label>
     <input id="date_to" type="date" class="form-control form-control-sm" formControlName="date_to">
   </div>
   <div class="col-md-2">
-    <label for="sort" class="form-label">Sort by</label>
+    <label for="sort" class="form-label">{{ 'Sort by' | translate }}</label>
     <select id="sort" class="form-select form-select-sm" formControlName="sort" (change)="applyFilters()">
-      <option value="id">Default</option>
-      <option value="date_time">Date and time</option>
-      <option value="qty">Quantity</option>
-      <option value="category">Category</option>
-      <option value="notes">Notes</option>
+      <option value="id">{{ 'Default' | translate }}</option>
+      <option value="date_time">{{ 'Date and time' | translate }}</option>
+      <option value="qty">{{ 'Quantity' | translate }}</option>
+      <option value="category">{{ 'Category' | translate }}</option>
+      <option value="notes">{{ 'Notes' | translate }}</option>
     </select>
   </div>
   <div class="col-md-1">
-    <label for="order" class="form-label">Order</label>
+    <label for="order" class="form-label">{{ 'Order' | translate }}</label>
     <select id="order" class="form-select form-select-sm" formControlName="order" (change)="applyFilters()">
-      <option value="asc">Asc</option>
-      <option value="desc">Desc</option>
+      <option value="asc">{{ 'Asc' | translate }}</option>
+      <option value="desc">{{ 'Desc' | translate }}</option>
     </select>
   </div>
   <div class="col-auto">
-    <button type="submit" class="btn btn-primary btn-sm">Apply</button>
-    <button type="button" class="btn btn-outline-secondary btn-sm ms-1" (click)="clearFilters()">Clear</button>
+    <button type="submit" class="btn btn-primary btn-sm">{{ 'Apply' | translate }}</button>
+    <button type="button" class="btn btn-outline-secondary btn-sm ms-1" (click)="clearFilters()">{{ 'Clear' | translate }}</button>
   </div>
 </form>
 
-<div *ngIf="loading" class="mb-3">Loading...</div>
+<div *ngIf="loading" class="mb-3">{{ 'Loading...' | translate }}</div>
 
 <nav aria-label="Expense pages">
-  <ul class="pagination">
+  <ul class="pagination pagination-sm">
     <li class="page-item" [class.disabled]="pageNo <= 0">
-      <button type="button" class="page-link" (click)="navigateToPage(pageNo > 0 ? pageNo - 1 : 0)" [disabled]="pageNo <= 0">Previous</button>
+      <button type="button" class="page-link" (click)="navigateToPage(pageNo > 0 ? pageNo - 1 : 0)" [disabled]="pageNo <= 0">{{ 'Previous' | translate }}</button>
     </li>
     <li class="page-item" *ngFor="let item of [].constructor(pages); let i = index" [class.active]="i === pageNo">
       <button type="button" class="page-link" (click)="navigateToPage(i)">{{i + 1}}</button>
     </li>
     <li class="page-item" [class.disabled]="pageNo + 1 >= pages">
-      <button type="button" class="page-link" (click)="navigateToPage(pageNo + 1)" [disabled]="pageNo + 1 >= pages">Next</button>
+      <button type="button" class="page-link" (click)="navigateToPage(pageNo + 1)" [disabled]="pageNo + 1 >= pages">{{ 'Next' | translate }}</button>
     </li>
   </ul>
 </nav>
 
-<table class="table table-hover">
+<table class="table table-hover table-sm">
     <thead>
       <tr>
-        <th scope="col">Count: {{count}} <button (click)="addExpense()" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#ModalEdit">+</button></th>
-        <th scope="col">Quantity</th>
-        <th scope="col">Date and Time</th>
-        <th scope="col">Notes</th>
-        <th scope="col">Category</th>
+        <th scope="col">{{ 'Count' | translate }}: {{count}} <button (click)="addExpense()" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#ModalEdit">+</button></th>
+        <th scope="col">{{ 'Quantity' | translate }}</th>
+        <th scope="col">{{ 'Date and Time' | translate }}</th>
+        <th scope="col">{{ 'Notes' | translate }}</th>
+        <th scope="col">{{ 'Category' | translate }}</th>
       </tr>
     </thead>
     <tbody>
       <tr *ngFor="let expense of expenses">
         <th scope="row">
-          <button (click)="editExpense(expense.id)" class="btn btn-primary me-1" data-bs-toggle="modal" data-bs-target="#ModalEdit">Edit</button>
-          <button (click)="deleteExpense(expense.id)" id="deleteButton-{{expense.id}}" class="btn btn-primary">Delete</button>
+          <button (click)="editExpense(expense.id)" class="btn btn-primary btn-sm me-1" data-bs-toggle="modal" data-bs-target="#ModalEdit">{{ 'Edit' | translate }}</button>
+          <button (click)="deleteExpense(expense.id)" id="deleteButton-{{expense.id}}" class="btn btn-primary btn-sm">{{ 'Delete' | translate }}</button>
         </th>
         <td><span [ngClass]="expense.qty < 0 ? 'badge bg-danger' : 'badge bg-success'">{{ expense.qty }}</span></td>
         <td>{{ expense.date_time }}</td>
@@ -99,7 +99,7 @@
   <div class="modal-dialog" role="document">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="ModalLongTitle">Edit/Add Expense</h5>
+        <h5 class="modal-title" id="ModalLongTitle">{{ 'Edit/Add Expense' | translate }}</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body" id="modal-body-edit">
@@ -107,42 +107,42 @@
         <div [ngClass] = "msg !='' ? (success ? 'alert alert-success' : 'alert alert-danger') : '' ">{{msg}}</div>
         <form [formGroup]="editExpenseForm" (ngSubmit)="onSubmit()">
           <div class="row mb-3">
-            <label for="qty" class="col-sm-3 col-form-label">Quantity:</label>
+            <label for="qty" class="col-sm-3 col-form-label">{{ 'Quantity:' | translate }}</label>
             <div class="col-sm-9 col-md-6">
-              <input type="number" class="form-control" formControlName="qty" placeholder="Quantity" min="-10000" max="10000" required>
+              <input type="number" class="form-control" formControlName="qty" [placeholder]="'Quantity' | translate" min="-10000" max="10000" required>
             </div>
           </div>
           <div class="row mb-3">
-            <label for="date_time" class="col-sm-3 col-form-label">Date:</label>
+            <label for="date_time" class="col-sm-3 col-form-label">{{ 'Date:' | translate }}</label>
             <div class="col-sm-9 col-md-6">
-              <input type="datetime-local" class="form-control" formControlName="date_time" placeholder="Date and Time" required>
+              <input type="datetime-local" class="form-control" formControlName="date_time" [placeholder]="'Date and Time' | translate" required>
             </div>
           </div>
           <div class="row mb-3">
-            <label for="category" class="col-sm-3 col-form-label">Category:</label>
+            <label for="category" class="col-sm-3 col-form-label">{{ 'Category:' | translate }}</label>
             <div class="col-sm-9 col-md-6">
-              <select class="form-control" formControlName="category" placeholder="Category" required>
+              <select class="form-control" formControlName="category" required>
                 <option *ngFor="let category of categories" [value]="category.id">{{category.name}}</option>
               </select>
             </div>
           </div>
           <div class="row mb-3">
-            <label for="notes" class="col-sm-3 col-form-label">Notes:</label>
+            <label for="notes" class="col-sm-3 col-form-label">{{ 'Notes:' | translate }}</label>
             <div class="col-sm-9 col-md-6">
-                <textarea type="text" class="form-control" formControlName="notes" placeholder="Notes"></textarea>
+                <textarea type="text" class="form-control" formControlName="notes" [placeholder]="'Notes' | translate"></textarea>
             </div>
           </div>
           <div class="mb-3">
             <div class="offset-sm-3 col-sm-6">
-              <button type="submit" class="btn btn-primary" [disabled]="!editExpenseForm.valid">Update</button>
+              <button type="submit" class="btn btn-primary" [disabled]="!editExpenseForm.valid">{{ 'Update' | translate }}</button>
             </div>
           </div>
 
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button (click)='refresh()' type="button" class="btn btn-primary">Close and Refresh</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'Close' | translate }}</button>
+        <button (click)='refresh()' type="button" class="btn btn-primary">{{ 'Close and Refresh' | translate }}</button>
       </div>
     </div>
   </div>

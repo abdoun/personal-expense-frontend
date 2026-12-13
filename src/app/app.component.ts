@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { AuthService } from './auth.service';
+import { I18nService } from './i18n/i18n.service';
 
 @Component({
   standalone: false,
@@ -11,7 +12,7 @@ import { AuthService } from './auth.service';
 export class AppComponent {
   title = 'Personal Expense';
 
-  constructor(private auth: AuthService) { }
+  constructor(private auth: AuthService, public i18n: I18nService) { }
 
   isLoggedIn(): boolean {
     return !!this.auth.getToken();

@@ -1,7 +1,7 @@
-<h3>Expense Reports</h3>
-<p class="text-muted">Simple summary of your expenses by category, day, month and year.</p>
+<h3>{{ 'Expense Reports' | translate }}</h3>
+<p class="text-muted">{{ 'Simple summary of your expenses by category, day, month and year.' | translate }}</p>
 
-<div *ngIf="loading" class="alert alert-info">Loading report data...</div>
+<div *ngIf="loading" class="alert alert-info">{{ 'Loading report data...' | translate }}</div>
 <div *ngIf="error" class="alert alert-danger">{{error}}</div>
 
 <div *ngIf="!loading && !error">
@@ -9,7 +9,7 @@
     <div class="col-md-4">
       <div class="card">
         <div class="card-body">
-          <h5 class="card-title">Total expenses</h5>
+          <h5 class="card-title">{{ 'Total expenses' | translate }}</h5>
           <p class="card-text fs-4">{{totalCount}}</p>
         </div>
       </div>
@@ -17,7 +17,7 @@
     <div class="col-md-4">
       <div class="card">
         <div class="card-body">
-          <h5 class="card-title">Total amount</h5>
+          <h5 class="card-title">{{ 'Total amount' | translate }}</h5>
           <p class="card-text fs-4">{{totalAmount}}</p>
         </div>
       </div>
@@ -28,18 +28,18 @@
     <div class="col-lg-7 mb-4">
       <div class="card h-100">
         <div class="card-body">
-          <h5 class="card-title">By category (chart)</h5>
+          <h5 class="card-title">{{ 'By category (chart)' | translate }}</h5>
           <canvas id="chartByCategory"></canvas>
-          <p *ngIf="!byCategory.length" class="text-muted mb-0">No data.</p>
+          <p *ngIf="!byCategory.length" class="text-muted mb-0">{{ 'No data.' | translate }}</p>
         </div>
       </div>
     </div>
     <div class="col-lg-5 mb-4">
       <div class="card h-100">
         <div class="card-body">
-          <h5 class="card-title">By year (chart)</h5>
+          <h5 class="card-title">{{ 'By year (chart)' | translate }}</h5>
           <canvas id="chartByYear"></canvas>
-          <p *ngIf="!byYear.length" class="text-muted mb-0">No data.</p>
+          <p *ngIf="!byYear.length" class="text-muted mb-0">{{ 'No data.' | translate }}</p>
         </div>
       </div>
     </div>
@@ -47,69 +47,69 @@
 
   <div class="card mb-4">
     <div class="card-body">
-      <h5 class="card-title">By month (chart)</h5>
+      <h5 class="card-title">{{ 'By month (chart)' | translate }}</h5>
       <canvas id="chartByMonth"></canvas>
-      <p *ngIf="!byMonth.length" class="text-muted mb-0">No data.</p>
+      <p *ngIf="!byMonth.length" class="text-muted mb-0">{{ 'No data.' | translate }}</p>
     </div>
   </div>
 
   <div class="row">
     <div class="col-lg-6 mb-4">
-      <h5>By category</h5>
+      <h5>{{ 'By category' | translate }}</h5>
       <table class="table table-sm table-striped">
-        <thead><tr><th>Category</th><th>Count</th><th>Total</th></tr></thead>
+        <thead><tr><th>{{ 'Category' | translate }}</th><th>{{ 'Count' | translate }}</th><th>{{ 'Total' | translate }}</th></tr></thead>
         <tbody>
           <tr *ngFor="let row of byCategory">
             <td>{{row.label}}</td>
             <td>{{row.count}}</td>
             <td>{{row.total}}</td>
           </tr>
-          <tr *ngIf="!byCategory.length"><td colspan="3" class="text-muted">No data.</td></tr>
+          <tr *ngIf="!byCategory.length"><td colspan="3" class="text-muted">{{ 'No data.' | translate }}</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="col-lg-6 mb-4">
-      <h5>By year</h5>
+      <h5>{{ 'By year' | translate }}</h5>
       <table class="table table-sm table-striped">
-        <thead><tr><th>Year</th><th>Count</th><th>Total</th></tr></thead>
+        <thead><tr><th>{{ 'Year' | translate }}</th><th>{{ 'Count' | translate }}</th><th>{{ 'Total' | translate }}</th></tr></thead>
         <tbody>
           <tr *ngFor="let row of byYear">
             <td>{{row.label}}</td>
             <td>{{row.count}}</td>
             <td>{{row.total}}</td>
           </tr>
-          <tr *ngIf="!byYear.length"><td colspan="3" class="text-muted">No data.</td></tr>
+          <tr *ngIf="!byYear.length"><td colspan="3" class="text-muted">{{ 'No data.' | translate }}</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="col-lg-6 mb-4">
-      <h5>By month</h5>
+      <h5>{{ 'By month' | translate }}</h5>
       <table class="table table-sm table-striped">
-        <thead><tr><th>Month</th><th>Count</th><th>Total</th></tr></thead>
+        <thead><tr><th>{{ 'Month' | translate }}</th><th>{{ 'Count' | translate }}</th><th>{{ 'Total' | translate }}</th></tr></thead>
         <tbody>
           <tr *ngFor="let row of byMonth">
             <td>{{row.label}}</td>
             <td>{{row.count}}</td>
             <td>{{row.total}}</td>
           </tr>
-          <tr *ngIf="!byMonth.length"><td colspan="3" class="text-muted">No data.</td></tr>
+          <tr *ngIf="!byMonth.length"><td colspan="3" class="text-muted">{{ 'No data.' | translate }}</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="col-lg-6 mb-4">
-      <h5>By day</h5>
+      <h5>{{ 'By day' | translate }}</h5>
       <table class="table table-sm table-striped">
-        <thead><tr><th>Day</th><th>Count</th><th>Total</th></tr></thead>
+        <thead><tr><th>{{ 'Day' | translate }}</th><th>{{ 'Count' | translate }}</th><th>{{ 'Total' | translate }}</th></tr></thead>
         <tbody>
           <tr *ngFor="let row of byDay">
             <td>{{row.label}}</td>
             <td>{{row.count}}</td>
             <td>{{row.total}}</td>
           </tr>
-          <tr *ngIf="!byDay.length"><td colspan="3" class="text-muted">No data.</td></tr>
+          <tr *ngIf="!byDay.length"><td colspan="3" class="text-muted">{{ 'No data.' | translate }}</td></tr>
         </tbody>
       </table>
     </div>

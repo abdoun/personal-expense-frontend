@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { UsersService } from '../users.service';
 import { CategoriesService } from '../categories.service';
 import { AuthService } from '../auth.service';
+import { I18nService } from '../i18n/i18n.service';
 import { FormGroup, FormControl} from '@angular/forms';
 
 //import { $ } from 'protractor';
@@ -34,7 +35,8 @@ export class CategoriesComponent implements OnInit {
   constructor(private categoriesService: CategoriesService,
     private router: Router,
      private usersService: UsersService, 
-     private auth: AuthService) { }
+     private auth: AuthService,
+     public i18n: I18nService) { }
 
      getCategories(): void {
       // The backend caps list results at 100; request the maximum so the
@@ -44,7 +46,7 @@ export class CategoriesComponent implements OnInit {
     }
 
     getUser(id: number): void {
-     $('#ModalLongTitle').html('User Detail');
+     $('#ModalLongTitle').html(this.i18n.t('User Detail'));
       this.usersService.showUser(id)
       .subscribe(user => this.user = user);
       
@@ -97,10 +99,10 @@ export class CategoriesComponent implements OnInit {
         await this.delay(3000);
         $('#loading').html('');
         if(categoryId > 0) {
-          this.msg ='it is updated';
+          this.msg = this.i18n.t('it is updated');
           this.success = true;
         } else {
-          this.msg = 'sorry, the update was not successful!';
+          this.msg = this.i18n.t('sorry, the update was not successful!');
         }
       }
     }

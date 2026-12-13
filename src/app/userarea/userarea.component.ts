@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { User } from '../User';
 import { UsersService } from '../users.service';
 import { AuthService } from '../auth.service';
+import { I18nService } from '../i18n/i18n.service';
 
 // This lets me use jquery
 declare var $: any;
@@ -51,9 +52,10 @@ export class UserareaComponent implements OnInit {
 
   constructor(private usersService: UsersService,
     private auth: AuthService,
-    private router: Router) { }
+    private router: Router,
+    public i18n: I18nService) { }
 
-  private signIn(username: string, password: string, failureMsg = 'sorry, username or password is not right!') {
+  private signIn(username: string, password: string, failureMsg?: string) {
     this.usersService.signIn(username, password).subscribe(
       data => {
         this.auth.storeToken(data.token);
@@ -63,7 +65,7 @@ export class UserareaComponent implements OnInit {
         $('#loading').html('');
       },
       () => {
-        this.msg = failureMsg;
+        this.msg = this.i18n.t(failureMsg || 'sorry, username or password is not right!');
         this.success = false;
         this.showSignup = false;
         $('#loading').html('');
@@ -90,11 +92,11 @@ export class UserareaComponent implements OnInit {
         () => this.signIn(value.username, value.password, 'Account created. Please log in.'),
         (error: HttpErrorResponse) => {
           if (error.status === 409) {
-            this.msg = 'Username or email is already registered.';
+            this.msg = this.i18n.t('Username or email is already registered.');
           } else if (error.status === 400) {
-            this.msg = 'Username, password and email are required.';
+            this.msg = this.i18n.t('Username, password and email are required.');
           } else {
-            this.msg = 'Could not create the account. Please try again.';
+            this.msg = this.i18n.t('Could not create the account. Please try again.');
           }
           $('#loading').html('');
         }
@@ -108,19 +110,19 @@ export class UserareaComponent implements OnInit {
       this.accountSuccess = false;
       const value = this.passwordForm.value;
       if (value.new_password !== value.confirm_new_password) {
-        this.accountMsg = 'New passwords do not match.';
+        this.accountMsg = this.i18n.t('New passwords do not match.');
         return;
       }
       this.usersService.changePassword(value.current_password, value.new_password).subscribe(
         () => {
-          this.accountMsg = 'Password updated.';
+          this.accountMsg = this.i18n.t('Password updated.');
           this.accountSuccess = true;
           this.passwordForm.reset({ current_password: '', new_password: '', confirm_new_password: '' });
         },
         (error: HttpErrorResponse) => {
-          this.accountMsg = error.status === 400 ? 'Current and new password are required.'
+          this.accountMsg = this.i18n.t(error.status === 400 ? 'Current and new password are required.'
             : error.status === 403 ? 'Current password is not correct.'
-            : 'Could not update the password. Please try again.';
+            : 'Could not update the password. Please try again.');
           this.accountSuccess = false;
         }
       );
@@ -135,14 +137,14 @@ export class UserareaComponent implements OnInit {
         () => {
           this.auth.clear();
           this.user = null;
-          this.msg = 'Account deleted.';
+          this.msg = this.i18n.t('Account deleted.');
           this.success = true;
           this.deleteForm.reset({ password: '' });
         },
         (error: HttpErrorResponse) => {
-          this.accountMsg = error.status === 400 ? 'Password is required.'
+          this.accountMsg = this.i18n.t(error.status === 400 ? 'Password is required.'
             : error.status === 403 ? 'Password is not correct, or you can only delete your own account.'
-            : 'Could not delete the account. Please try again.';
+            : 'Could not delete the account. Please try again.');
           this.accountSuccess = false;
         }
       );

@@ -1,31 +1,31 @@
-<h3>Browse categories</h3>
+<h3>{{ 'Browse categories' | translate }}</h3>
 
 <table class="table table-hover">
   <thead>
     <tr>
       <th scope="col"><button (click)="addCategory()" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#ModalEdit">+</button></th>
-      <th scope="col">Name</th>
-      <th scope="col">Notes</th>
-      <th scope="col">User</th>
-      <th scope="col">Expenses</th>
+      <th scope="col">{{ 'Name' | translate }}</th>
+      <th scope="col">{{ 'Notes' | translate }}</th>
+      <th scope="col">{{ 'User' | translate }}</th>
+      <th scope="col">{{ 'Expenses' | translate }}</th>
     </tr>
   </thead>
   <tbody>
     <tr *ngFor="let category of categories">
       <th scope="row">
-        <button (click)="editCategory(category.id)" class="btn btn-primary me-1" data-bs-toggle="modal" data-bs-target="#ModalEdit">Edit</button>
+        <button (click)="editCategory(category.id)" class="btn btn-primary me-1" data-bs-toggle="modal" data-bs-target="#ModalEdit">{{ 'Edit' | translate }}</button>
         <button (click)="deleteCategory(category.id)" id="deleteButton-{{category.id}}" class="btn btn-danger"> - </button>
       </th>
       <td>{{ category.name }}</td>
       <td>{{ category.notes }}</td>
       <td>
         <button (click)="getUser(category.user)" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#ModalCenter">
-          User
+          {{ 'User' | translate }}
         </button>
       </td>
       <td>
         <button (click)="getExpensesByCategory(category.id)" class="btn btn-primary">
-          Expenses
+          {{ 'Expenses' | translate }}
         </button>
       </td>
     </tr>
@@ -39,15 +39,15 @@
   <div class="modal-dialog" role="document">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="ModalLongTitle">title</h5>
+        <h5 class="modal-title" id="ModalLongTitle">{{ 'title' | translate }}</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body" id="modal-body">        
         <app-user-detail [user]="user"></app-user-detail>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button (click)='refresh()' type="button" class="btn btn-primary">Close and Refresh</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'Close' | translate }}</button>
+        <button (click)='refresh()' type="button" class="btn btn-primary">{{ 'Close and Refresh' | translate }}</button>
       </div>
     </div>
   </div>
@@ -58,7 +58,7 @@
   <div class="modal-dialog" role="document">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="ModalLongTitle">Edit/Add Category</h5>
+        <h5 class="modal-title" id="ModalLongTitle">{{ 'Edit/Add Category' | translate }}</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body" id="modal-body-edit">
@@ -66,28 +66,28 @@
         <div [ngClass] = "msg !='' ? (success ? 'alert alert-success' : 'alert alert-danger') : '' ">{{msg}}</div>
         <form [formGroup]="editCategoryForm" (ngSubmit)="onSubmit()">
           <div class="row mb-3">
-            <label for="name" class="col-sm-3 col-form-label">name:</label>
+            <label for="name" class="col-sm-3 col-form-label">{{ 'name:' | translate }}</label>
             <div class="col-sm-9 col-md-6">
-              <input type="text" class="form-control" formControlName="name" placeholder="Category name" required>
+              <input type="text" class="form-control" formControlName="name" [placeholder]="'Category name' | translate" required>
             </div>
           </div>
           <div class="row mb-3">
-            <label for="notes" class="col-sm-3 col-form-label">Notes:</label>
+            <label for="notes" class="col-sm-3 col-form-label">{{ 'Notes:' | translate }}</label>
             <div class="col-sm-9 col-md-6">
-                <textarea type="text" class="form-control" formControlName="notes" placeholder="Notes"></textarea>
+                <textarea type="text" class="form-control" formControlName="notes" [placeholder]="'Notes' | translate"></textarea>
             </div>
           </div>
           <div class="mb-3">
             <div class="offset-sm-3 col-sm-6">
-              <button type="submit" class="btn btn-primary" [disabled]="!editCategoryForm.valid">Update</button>
+              <button type="submit" class="btn btn-primary" [disabled]="!editCategoryForm.valid">{{ 'Update' | translate }}</button>
             </div>
           </div>
           
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button (click)='refresh()' type="button" class="btn btn-primary">Close and Refresh</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'Close' | translate }}</button>
+        <button (click)='refresh()' type="button" class="btn btn-primary">{{ 'Close and Refresh' | translate }}</button>
       </div>
     </div>
   </div>

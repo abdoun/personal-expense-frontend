@@ -7,6 +7,7 @@ import { CategoriesService } from '../categories.service';
 import { Category } from '../Category';
 import { Expense } from '../Expense';
 import { ExpensesService } from '../expenses.service';
+import { I18nService } from '../i18n/i18n.service';
 
 Chart.register(...registerables);
 
@@ -43,7 +44,8 @@ export class ReportsComponent implements OnInit, OnDestroy {
     private auth: AuthService,
     private router: Router,
     private expensesService: ExpensesService,
-    private categoriesService: CategoriesService
+    private categoriesService: CategoriesService,
+    public i18n: I18nService
   ) {}
 
   ngOnInit(): void {
@@ -69,7 +71,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
       // Let the view render canvases before drawing charts.
       setTimeout(() => this.drawCharts(), 0);
     } catch (e) {
-      this.error = 'Could not load report data.';
+      this.error = this.i18n.t('Could not load report data.');
     } finally {
       this.loading = false;
     }
@@ -143,23 +145,23 @@ export class ReportsComponent implements OnInit, OnDestroy {
   }
 
   private formatDay(date: Date): string {
-    if (isNaN(date.getTime())) { return 'Unknown'; }
+    if (isNaN(date.getTime())) { return this.i18n.t('Unknown'); }
     return date.toISOString().slice(0, 10);
   }
 
   private formatMonth(date: Date): string {
-    if (isNaN(date.getTime())) { return 'Unknown'; }
+    if (isNaN(date.getTime())) { return this.i18n.t('Unknown'); }
     return date.toISOString().slice(0, 7);
   }
 
   private formatYear(date: Date): string {
-    if (isNaN(date.getTime())) { return 'Unknown'; }
+    if (isNaN(date.getTime())) { return this.i18n.t('Unknown'); }
     return String(date.getFullYear());
   }
 
   categoryName(category: number | string): string {
     const found = this.categories.find(c => c.id === Number(category));
-    return found ? found.name : 'Category ' + category;
+    return found ? found.name : this.i18n.t('Category') + ' ' + category;
   }
 
   private drawCharts(): void {
@@ -174,7 +176,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
           data: {
             labels: this.byCategory.map(r => r.label),
             datasets: [{
-              label: 'Total by category',
+              label: this.i18n.t('Total by category'),
               data: this.byCategory.map(r => r.total),
               backgroundColor: '#0d6efd'
             }]
@@ -190,7 +192,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
           data: {
             labels: this.byMonth.map(r => r.label),
             datasets: [{
-              label: 'Total by month',
+              label: this.i18n.t('Total by month'),
               data: this.byMonth.map(r => r.total),
               borderColor: '#198754',
               backgroundColor: 'rgba(25,135,84,0.2)',
@@ -209,7 +211,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
           data: {
             labels: this.byYear.map(r => r.label),
             datasets: [{
-              label: 'Total by year',
+              label: this.i18n.t('Total by year'),
               data: this.byYear.map(r => r.total),
               backgroundColor: ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#6f42c1', '#20c997', '#fd7e14']
             }]

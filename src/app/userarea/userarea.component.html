@@ -1,49 +1,49 @@
-<h3>Userarea | <a class="btn btn-primary" *ngIf="user" (click)="logout()">Logout</a></h3>
+<h3>{{ 'Userarea' | translate }} | <a class="btn btn-primary" *ngIf="user" (click)="logout()">{{ 'Logout' | translate }}</a></h3>
 
 <app-user-detail [user]="user" *ngIf="user"></app-user-detail>
 
 <div class="card mt-3 mb-3" *ngIf="user">
   <div class="card-body">
-    <h5 class="card-title">Account settings</h5>
+    <h5 class="card-title">{{ 'Account settings' | translate }}</h5>
 
     <div [ngClass]="accountMsg !== '' ? (accountSuccess ? 'alert alert-success' : 'alert alert-danger') : ''" *ngIf="accountMsg !== ''">
       {{ accountMsg }}
     </div>
 
-    <h6 class="card-subtitle mb-2 text-muted">Change password</h6>
+    <h6 class="card-subtitle mb-2 text-muted">{{ 'Change password' | translate }}</h6>
     <form [formGroup]="passwordForm" (ngSubmit)="onChangePassword()">
       <div class="row mb-3">
-        <label for="current_password" class="col-sm-3 col-form-label">Current password:</label>
+        <label for="current_password" class="col-sm-3 col-form-label">{{ 'Current password:' | translate }}</label>
         <div class="col-sm-9 col-md-6">
-          <input id="current_password" type="password" class="form-control" formControlName="current_password" placeholder="Current password" required>
+          <input id="current_password" type="password" class="form-control" formControlName="current_password" [placeholder]="'Current password:' | translate" required>
         </div>
       </div>
       <div class="row mb-3">
-        <label for="new_password" class="col-sm-3 col-form-label">New password:</label>
+        <label for="new_password" class="col-sm-3 col-form-label">{{ 'New password:' | translate }}</label>
         <div class="col-sm-9 col-md-6">
-          <input id="new_password" type="password" class="form-control" formControlName="new_password" placeholder="New password" required>
+          <input id="new_password" type="password" class="form-control" formControlName="new_password" [placeholder]="'New password:' | translate" required>
         </div>
       </div>
       <div class="row mb-3">
-        <label for="confirm_new_password" class="col-sm-3 col-form-label">Confirm new password:</label>
+        <label for="confirm_new_password" class="col-sm-3 col-form-label">{{ 'Confirm new password:' | translate }}</label>
         <div class="col-sm-9 col-md-6">
-          <input id="confirm_new_password" type="password" class="form-control" formControlName="confirm_new_password" placeholder="Repeat new password" required>
+          <input id="confirm_new_password" type="password" class="form-control" formControlName="confirm_new_password" [placeholder]="'Repeat new password' | translate" required>
         </div>
       </div>
-      <button type="submit" class="btn btn-primary" [disabled]="!passwordForm.valid">Update password</button>
+      <button type="submit" class="btn btn-primary" [disabled]="!passwordForm.valid">{{ 'Update password' | translate }}</button>
     </form>
 
     <hr>
-    <h6 class="card-subtitle mb-2 text-danger">Delete account</h6>
-    <p class="text-muted small">This removes your account, categories and expenses. This cannot be undone.</p>
+    <h6 class="card-subtitle mb-2 text-danger">{{ 'Delete account' | translate }}</h6>
+    <p class="text-muted small">{{ 'This removes your account, categories and expenses. This cannot be undone.' | translate }}</p>
     <form [formGroup]="deleteForm" (ngSubmit)="onDeleteAccount()">
       <div class="row mb-3">
-        <label for="delete_password" class="col-sm-3 col-form-label">Confirm password:</label>
+        <label for="delete_password" class="col-sm-3 col-form-label">{{ 'Confirm password:' | translate }}</label>
         <div class="col-sm-9 col-md-6">
-          <input id="delete_password" type="password" class="form-control" formControlName="password" placeholder="Your password" required>
+          <input id="delete_password" type="password" class="form-control" formControlName="password" [placeholder]="'Your password' | translate" required>
         </div>
       </div>
-      <button type="submit" class="btn btn-danger" [disabled]="!deleteForm.valid">Delete my account</button>
+      <button type="submit" class="btn btn-danger" [disabled]="!deleteForm.valid">{{ 'Delete my account' | translate }}</button>
     </form>
   </div>
 </div>
@@ -53,21 +53,21 @@
 <form [formGroup]="loginform" (ngSubmit)="onSubmit()" *ngIf="!user && !showSignup">
   <div id="loading"></div>
     <div class="row mb-3">
-      <label for="username" class="col-sm-3 col-form-label">Username:</label>
+      <label for="username" class="col-sm-3 col-form-label">{{ 'Username:' | translate }}</label>
       <div class="col-sm-9 col-md-6">
-        <input type="text" class="form-control" formControlName="username" placeholder="Username" required>
+        <input type="text" class="form-control" formControlName="username" [placeholder]="'Username:' | translate" required>
       </div>
     </div>
     <div class="row mb-3">
-      <label for="password" class="col-sm-3 col-form-label">Password:</label>
+      <label for="password" class="col-sm-3 col-form-label">{{ 'Password:' | translate }}</label>
       <div class="col-sm-9 col-md-6">
-          <input type="password" class="form-control" formControlName="password" placeholder="Password" required>
+          <input type="password" class="form-control" formControlName="password" [placeholder]="'Password:' | translate" required>
       </div>
     </div>
     <div class="mb-3">
       <div class="offset-sm-3 col-sm-6">
-        <button type="submit" class="btn btn-primary" [disabled]="!loginform.valid">Login</button>
-        <button type="button" class="btn btn-link" (click)="toggleSignup()">Create an account</button>
+        <button type="submit" class="btn btn-primary" [disabled]="!loginform.valid">{{ 'Login' | translate }}</button>
+        <button type="button" class="btn btn-link" (click)="toggleSignup()">{{ 'Create an account' | translate }}</button>
       </div>
     </div>
 
@@ -76,33 +76,33 @@
 <form [formGroup]="signupForm" (ngSubmit)="onSignUp()" *ngIf="!user && showSignup">
   <div id="loading"></div>
     <div class="row mb-3">
-      <label for="signup-username" class="col-sm-3 col-form-label">Username:</label>
+      <label for="signup-username" class="col-sm-3 col-form-label">{{ 'Username:' | translate }}</label>
       <div class="col-sm-9 col-md-6">
-        <input type="text" class="form-control" formControlName="username" placeholder="Username" required>
+        <input type="text" class="form-control" formControlName="username" [placeholder]="'Username:' | translate" required>
       </div>
     </div>
     <div class="row mb-3">
-      <label for="signup-email" class="col-sm-3 col-form-label">Email:</label>
+      <label for="signup-email" class="col-sm-3 col-form-label">{{ 'Email:' | translate }}</label>
       <div class="col-sm-9 col-md-6">
-        <input type="email" class="form-control" formControlName="email" placeholder="Email" required>
+        <input type="email" class="form-control" formControlName="email" [placeholder]="'Email:' | translate" required>
       </div>
     </div>
     <div class="row mb-3">
-      <label for="signup-password" class="col-sm-3 col-form-label">Password:</label>
+      <label for="signup-password" class="col-sm-3 col-form-label">{{ 'Password:' | translate }}</label>
       <div class="col-sm-9 col-md-6">
-        <input type="password" class="form-control" formControlName="password" placeholder="Password" required>
+        <input type="password" class="form-control" formControlName="password" [placeholder]="'Password:' | translate" required>
       </div>
     </div>
     <div class="row mb-3">
-      <label for="signup-notes" class="col-sm-3 col-form-label">Notes:</label>
+      <label for="signup-notes" class="col-sm-3 col-form-label">{{ 'Notes:' | translate }}</label>
       <div class="col-sm-9 col-md-6">
-        <input type="text" class="form-control" formControlName="notes" placeholder="Notes (optional)">
+        <input type="text" class="form-control" formControlName="notes" [placeholder]="'Notes (optional)' | translate">
       </div>
     </div>
     <div class="mb-3">
       <div class="offset-sm-3 col-sm-6">
-        <button type="submit" class="btn btn-primary" [disabled]="!signupForm.valid">Sign up</button>
-        <button type="button" class="btn btn-link" (click)="toggleSignup()">Back to login</button>
+        <button type="submit" class="btn btn-primary" [disabled]="!signupForm.valid">{{ 'Sign up' | translate }}</button>
+        <button type="button" class="btn btn-link" (click)="toggleSignup()">{{ 'Back to login' | translate }}</button>
       </div>
     </div>
 

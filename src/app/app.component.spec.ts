@@ -4,11 +4,12 @@ import { RouterModule } from '@angular/router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AppComponent } from './app.component';
 import { AuthService } from './auth.service';
+import { TranslatePipe } from './i18n/translate.pipe';
 
 describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CommonModule, RouterModule],
+      imports: [CommonModule, RouterModule, TranslatePipe],
       declarations: [AppComponent]
     }).compileComponents();
     TestBed.inject(AuthService).clear();
@@ -39,7 +40,7 @@ describe('AppComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     const footer = (fixture.nativeElement as HTMLElement).querySelector('footer')?.textContent ?? '';
-    expect(footer).toContain('Abdullah Alaswad');
+    expect(footer).toContain('عبدالله الأسود');
     expect(footer).toContain('www.abdullah-alaswad.link');
   });
 

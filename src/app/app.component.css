@@ -1,3 +1,16 @@
 body {
     padding-top: 56px;
   }
+
+.language-switcher select {
+    width: auto;
+    min-width: 4.5rem;
+    padding: 0.15rem 0.4rem;
+    font-size: 0.8rem;
+  }
+
+@media (max-width: 991.98px) {
+    .language-switcher {
+      margin-top: 0.5rem;
+    }
+  }

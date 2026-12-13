@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CategoriesComponent } from './categories.component';
+import { TranslatePipe } from '../i18n/translate.pipe';
 
 describe('CategoriesComponent', () => {
   let component: CategoriesComponent;
@@ -11,7 +12,7 @@ describe('CategoriesComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CommonModule, ReactiveFormsModule],
+      imports: [CommonModule, ReactiveFormsModule, TranslatePipe],
       declarations: [CategoriesComponent],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();

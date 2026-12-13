@@ -9,6 +9,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthService } from '../auth.service';
 import { Expense } from '../Expense';
 import { ExpensesComponent } from './expenses.component';
+import { TranslatePipe } from '../i18n/translate.pipe';
 
 const items = (count: number): Expense[] =>
   Array.from({ length: count }, (_, index) => ({
@@ -29,7 +30,7 @@ describe('ExpensesComponent', () => {
     queryParams = new BehaviorSubject<ParamMap>(convertToParamMap({}));
 
     TestBed.configureTestingModule({
-      imports: [CommonModule, ReactiveFormsModule],
+      imports: [CommonModule, ReactiveFormsModule, TranslatePipe],
       declarations: [ExpensesComponent],
       providers: [{
         provide: ActivatedRoute,
@@ -80,23 +81,23 @@ describe('ExpensesComponent', () => {
 
   it('should request the first page with limit, offset and default sorting', () => {
     const request = httpMock.expectOne(req => req.url === '/api/expenses/');
-    expect(request.request.params.get('limit')).toBe('5');
+    expect(request.request.params.get('limit')).toBe('50');
     expect(request.request.params.get('offset')).toBe('0');
     expect(request.request.params.get('sort')).toBe('id');
     expect(request.request.params.get('order')).toBe('asc');
-    request.flush({ total: 12, limit: 5, offset: 0, items: items(5) });
+    request.flush({ total: 12, limit: 50, offset: 0, items: items(5) });
 
     expect(component.count).toBe(12);
-    expect(component.pages).toBe(3);
+    expect(component.pages).toBe(1);
     expect(component.expenses.length).toBe(5);
     expect(component.loading).toBe(false);
   });
 
   it('should calculate pages from total, not from the number of loaded items', () => {
     httpMock.expectOne(req => req.url === '/api/expenses/')
-      .flush({ total: 6, limit: 5, offset: 0, items: items(1) });
+      .flush({ total: 6, limit: 50, offset: 0, items: items(1) });
 
-    expect(component.pages).toBe(2);
+    expect(component.pages).toBe(1);
     expect(component.expenses.length).toBe(1);
   });
 
@@ -107,8 +108,8 @@ describe('ExpensesComponent', () => {
     params.next(convertToParamMap({ pageNo: '2' }));
 
     const request = httpMock.expectOne(req => req.url === '/api/expenses/');
-    expect(request.request.params.get('offset')).toBe('10');
-    request.flush({ total: 12, limit: 5, offset: 10, items: items(2) });
+    expect(request.request.params.get('offset')).toBe('100');
+    request.flush({ total: 12, limit: 50, offset: 100, items: items(2) });
 
     expect(component.pageNo).toBe(2);
     expect(component.expenses.length).toBe(2);
@@ -142,11 +143,11 @@ describe('ExpensesComponent', () => {
     params.next(convertToParamMap({ categoryId: '2', pageNo: '1' }));
 
     const request = httpMock.expectOne(req => req.url === '/api/expenses/category/2');
-    expect(request.request.params.get('offset')).toBe('5');
-    request.flush({ total: 7, limit: 5, offset: 5, items: items(2) });
+    expect(request.request.params.get('offset')).toBe('50');
+    request.flush({ total: 7, limit: 50, offset: 50, items: items(2) });
 
     expect(component.categoryId).toBe(2);
-    expect(component.pages).toBe(2);
+    expect(component.pages).toBe(1);
   });
 
   it('should navigate to page zero with the active filters when applying them', () => {

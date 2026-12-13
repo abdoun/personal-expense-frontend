@@ -1,10 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ContactComponent } from './contact.component';
+import { TranslatePipe } from '../i18n/translate.pipe';
 
 describe('ContactComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      imports: [TranslatePipe],
       declarations: [ContactComponent]
     }).compileComponents();
   });

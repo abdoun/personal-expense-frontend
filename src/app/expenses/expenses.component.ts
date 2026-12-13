@@ -4,6 +4,7 @@ import { combineLatest, Subscription } from 'rxjs';
 import { ExpensesService } from '../expenses.service';
 import { Expense } from '../Expense';
 import { AuthService } from '../auth.service';
+import { I18nService } from '../i18n/i18n.service';
 import { UsersService } from '../users.service';
 import { User } from '../User';
 import { Category } from '../Category';
@@ -39,7 +40,7 @@ export class ExpensesComponent implements OnInit, OnDestroy {
   success: boolean = false;
 
   count: number = 0;
-  readonly pageResults: number = 5;
+  readonly pageResults: number = 50;
   pageNo: number = 0;
   pages: number = 1;
   loading: boolean = false;
@@ -64,7 +65,8 @@ export class ExpensesComponent implements OnInit, OnDestroy {
     private expensesService: ExpensesService,
     private auth: AuthService,
     private usersService: UsersService,
-    private categoriesService: CategoriesService) { }
+    private categoriesService: CategoriesService,
+    public i18n: I18nService) { }
 
   ngOnInit(): void {
     if (!this.auth.getToken()) {
@@ -267,10 +269,10 @@ export class ExpensesComponent implements OnInit, OnDestroy {
         await this.delay(3000);
         $('#loading').html('');
         if(expenseId > 0) {
-          this.msg ='it is updated';
+          this.msg = this.i18n.t('it is updated');
           this.success = true;
         } else {
-          this.msg = 'sorry, the update was not successful!';
+          this.msg = this.i18n.t('sorry, the update was not successful!');
         }
       }
     }

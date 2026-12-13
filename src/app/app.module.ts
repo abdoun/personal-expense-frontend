@@ -13,6 +13,7 @@ import { authInterceptor } from './auth.interceptor';
 import { HomeComponent } from './home/home.component';
 import { ContactComponent } from './contact/contact.component';
 import { ReportsComponent } from './reports/reports.component';
+import { TranslatePipe } from './i18n/translate.pipe';
 
 @NgModule({
   declarations: [
@@ -29,7 +30,8 @@ import { ReportsComponent } from './reports/reports.component';
     BrowserModule,
     AppRoutingModule,
     FormsModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    TranslatePipe
   ],
   providers: [
     provideHttpClient(withInterceptors([authInterceptor])),

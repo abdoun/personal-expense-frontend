@@ -3,11 +3,12 @@ import { TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { HomeComponent } from './home.component';
+import { TranslatePipe } from '../i18n/translate.pipe';
 
 describe('HomeComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CommonModule, RouterModule],
+      imports: [CommonModule, RouterModule, TranslatePipe],
       declarations: [HomeComponent]
     }).compileComponents();
   });

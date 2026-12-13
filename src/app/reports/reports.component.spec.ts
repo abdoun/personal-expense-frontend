@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthService } from '../auth.service';
 import { ReportsComponent } from './reports.component';
+import { TranslatePipe } from '../i18n/translate.pipe';
 
 describe('ReportsComponent', () => {
   let component: ReportsComponent;
@@ -15,7 +16,7 @@ describe('ReportsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CommonModule],
+      imports: [CommonModule, TranslatePipe],
       declarations: [ReportsComponent],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();

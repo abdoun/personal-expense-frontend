@@ -1,10 +1,9 @@
 <div id="loading_"></div>
 <div class="card" style="width: 18rem;" *ngIf="user">
   <ul class="list-group list-group-flush">
-    <li class="list-group-item">Username: {{user.username}}</li>
-    <li class="list-group-item">Email: {{user.email}}</li>
-    <li class="list-group-item">Active: {{user.active ? 'on' : 'off'}}</li>
-    <li class="list-group-item">Notes: {{user.notes}}</li>
+    <li class="list-group-item">{{ 'Username:' | translate }} {{user.username}}</li>
+    <li class="list-group-item">{{ 'Email:' | translate }} {{user.email}}</li>
+    <li class="list-group-item">{{ 'Active:' | translate }} {{(user.active ? 'on' : 'off') | translate}}</li>
+    <li class="list-group-item">{{ 'Notes:' | translate }} {{user.notes}}</li>
   </ul>
 </div>
-

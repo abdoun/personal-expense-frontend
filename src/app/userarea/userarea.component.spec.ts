@@ -6,6 +6,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AuthService } from '../auth.service';
 import { UserareaComponent } from './userarea.component';
+import { TranslatePipe } from '../i18n/translate.pipe';
 
 describe('UserareaComponent', () => {
   let component: UserareaComponent;
@@ -15,7 +16,7 @@ describe('UserareaComponent', () => {
     (globalThis as any).$ = () => ({ html: () => undefined });
 
     await TestBed.configureTestingModule({
-      imports: [CommonModule, ReactiveFormsModule],
+      imports: [CommonModule, ReactiveFormsModule, TranslatePipe],
       declarations: [UserareaComponent],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();
