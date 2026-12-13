@@ -349,22 +349,27 @@ export class ReportsComponent implements OnInit, OnDestroy {
 
       const monthCanvas = document.getElementById('chartByMonth') as HTMLCanvasElement | null;
       if (monthCanvas && this.monthCategoryRows.length) {
-        const palette = ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#6f42c1', '#20c997', '#fd7e14', '#0dcaf0', '#6c757d', '#6610f2', '#d63384', '#198754'];
-        const datasets = this.monthCategoryCats.map((cat, i) => ({
-          label: cat,
-          data: this.monthCategoryRows.map(r => r.values[i] || 0),
-          backgroundColor: palette[i % palette.length]
-        }));
+        const palette = ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#6f42c1', '#20c997', '#fd7e14', '#0dcaf0', '#6c757d', '#6610f2', '#d63384', '#343a40'];
+        const datasets = this.monthCategoryCats.map((cat, i) => {
+          const color = palette[i % palette.length];
+          return {
+            label: cat,
+            data: this.monthCategoryRows.map(r => r.values[i] || 0),
+            borderColor: color,
+            backgroundColor: color,
+            fill: false,
+            tension: 0.2
+          };
+        });
         this.charts.push(new Chart(monthCanvas, {
-          type: 'bar',
+          type: 'line',
           data: {
             labels: this.monthCategoryRows.map(r => r.month),
             datasets
           },
           options: {
             responsive: true,
-            plugins: { legend: { display: true } },
-            scales: { x: { stacked: true }, y: { stacked: true } }
+            plugins: { legend: { display: true } }
           }
         }));
       }
