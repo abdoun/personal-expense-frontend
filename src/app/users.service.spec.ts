@@ -19,11 +19,11 @@ describe('UsersService', () => {
 
   it('should sign in and return the JWT', () => {
     let token = '';
-    service.signIn('abdoun79', '123456').subscribe(response => token = response.token);
+    service.signIn('abdoun79', '123456', 'cap1', 'ABCD').subscribe(response => token = response.token);
 
     const request = httpMock.expectOne('/api/users/signin');
     expect(request.request.method).toBe('POST');
-    expect(request.request.body).toEqual({ username: 'abdoun79', password: '123456' });
+    expect(request.request.body).toEqual({ username: 'abdoun79', password: '123456', captcha_id: 'cap1', captcha_answer: 'ABCD' });
     request.flush({ token: 'jwt-token', expires_in: 3600 });
 
     expect(token).toBe('jwt-token');
@@ -45,7 +45,7 @@ describe('UsersService', () => {
 
   it('should create a user with signup', () => {
     let id = 0;
-    service.signUp('newuser', 'pass', 'new@example.com', 'hello').subscribe(response => id = response.id);
+    service.signUp('newuser', 'pass', 'new@example.com', 'hello', 'cap2', 'WXYZ').subscribe(response => id = response.id);
 
     const request = httpMock.expectOne('/api/users/signup');
     expect(request.request.method).toBe('POST');
@@ -53,7 +53,9 @@ describe('UsersService', () => {
       username: 'newuser',
       password: 'pass',
       email: 'new@example.com',
-      notes: 'hello'
+      notes: 'hello',
+      captcha_id: 'cap2',
+      captcha_answer: 'WXYZ'
     });
     request.flush({ id: 7 }, { status: 201, statusText: 'Created' });
 

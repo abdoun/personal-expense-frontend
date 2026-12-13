@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
-import { FormControl, FormGroup } from '@angular/forms';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { User } from '../User';
@@ -49,14 +49,25 @@ export class UserareaComponent implements OnInit {
   });
   accountMsg: string = '';
   accountSuccess = false;
+  captchaId = '';
+  captchaImage = '';
+  captchaAnswer = new FormControl('', Validators.required);
 
   constructor(private usersService: UsersService,
     private auth: AuthService,
     private router: Router,
     public i18n: I18nService) { }
 
+  loadCaptcha(): void {
+    this.captchaAnswer.setValue('');
+    this.usersService.getCaptcha().subscribe({
+      next: (c) => { this.captchaId = c.id; this.captchaImage = c.image; },
+      error: () => { this.captchaId = ''; this.captchaImage = ''; }
+    });
+  }
+
   private signIn(username: string, password: string, failureMsg?: string) {
-    this.usersService.signIn(username, password).subscribe(
+    this.usersService.signIn(username, password, this.captchaId, this.captchaAnswer.value || '').subscribe(
       data => {
         this.auth.storeToken(data.token);
         this.userId = this.auth.getUserId();
@@ -64,10 +75,15 @@ export class UserareaComponent implements OnInit {
         this.showSignup = false;
         $('#loading').html('');
       },
-      () => {
-        this.msg = this.i18n.t(failureMsg || 'sorry, username or password is not right!');
+      (error: HttpErrorResponse) => {
+        if (error.status === 422) {
+          this.msg = this.i18n.t('Security check failed. Please try again.');
+        } else {
+          this.msg = this.i18n.t(failureMsg || 'sorry, username or password is not right!');
+        }
         this.success = false;
         this.showSignup = false;
+        this.loadCaptcha();
         $('#loading').html('');
       }
     );
@@ -88,16 +104,25 @@ export class UserareaComponent implements OnInit {
       this.success = false;
       $('#loading').html('<div class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div></div>');
       const value = this.signupForm.value;
-      this.usersService.signUp(value.username, value.password, value.email, value.notes).subscribe(
-        () => this.signIn(value.username, value.password, 'Account created. Please log in.'),
+      this.usersService.signUp(value.username, value.password, value.email, value.notes, this.captchaId, this.captchaAnswer.value || '').subscribe(
+        () => {
+          this.showSignup = false;
+          this.msg = this.i18n.t('Account created. Please log in.');
+          this.success = true;
+          this.loadCaptcha();
+          $('#loading').html('');
+        },
         (error: HttpErrorResponse) => {
-          if (error.status === 409) {
+          if (error.status === 422) {
+            this.msg = this.i18n.t('Security check failed. Please try again.');
+          } else if (error.status === 409) {
             this.msg = this.i18n.t('Username or email is already registered.');
           } else if (error.status === 400) {
             this.msg = this.i18n.t('Username, password and email are required.');
           } else {
             this.msg = this.i18n.t('Could not create the account. Please try again.');
           }
+          this.loadCaptcha();
           $('#loading').html('');
         }
       );
@@ -155,9 +180,11 @@ export class UserareaComponent implements OnInit {
     this.showSignup = !this.showSignup;
     this.msg = '';
     this.success = false;
+    this.loadCaptcha();
   }
 
   ngOnInit() {
+    this.loadCaptcha();
     if (this.auth.getToken()) {
       if (this.router.url === '/signup') {
         this.router.navigate(['/userarea']);

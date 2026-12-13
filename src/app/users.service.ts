@@ -9,6 +9,7 @@ import { ListParams, PaginatedResponse, toHttpParams } from './pagination';
 
 export interface PasswordChangeResponse { id: number; }
 export interface DeleteUserResponse { deleted: number; }
+export interface CaptchaChallenge { id: string; image: string; }
 
 @Injectable({
   providedIn: 'root'
@@ -31,12 +32,16 @@ export class UsersService {
     return this.http.get<User>(`${this.usersUrl}${id}`);
   }
 
-  signIn(username: string, password: string): Observable<SignInResponse> {
-    return this.http.post<SignInResponse>(this.userSigninUrl, { username, password });
+  getCaptcha(): Observable<CaptchaChallenge> {
+    return this.http.get<CaptchaChallenge>(`${this.usersUrl}captcha`);
   }
 
-  signUp(username: string, password: string, email: string, notes?: string): Observable<SignUpResponse> {
-    return this.http.post<SignUpResponse>(`${this.usersUrl}signup`, { username, password, email, notes: notes ?? null });
+  signIn(username: string, password: string, captchaId: string, captchaAnswer: string): Observable<SignInResponse> {
+    return this.http.post<SignInResponse>(this.userSigninUrl, { username, password, captcha_id: captchaId, captcha_answer: captchaAnswer });
+  }
+
+  signUp(username: string, password: string, email: string, notes: string | undefined, captchaId: string, captchaAnswer: string): Observable<SignUpResponse> {
+    return this.http.post<SignUpResponse>(`${this.usersUrl}signup`, { username, password, email, notes: notes ?? null, captcha_id: captchaId, captcha_answer: captchaAnswer });
   }
 
   changePassword(currentPassword: string, newPassword: string): Observable<PasswordChangeResponse> {

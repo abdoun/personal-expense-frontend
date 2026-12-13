@@ -64,9 +64,20 @@
           <input type="password" class="form-control" formControlName="password" [placeholder]="'Password:' | translate" required>
       </div>
     </div>
+
+    <div class="row mb-3">
+      <label class="col-sm-3 col-form-label">{{ 'Security check:' | translate }}</label>
+      <div class="col-sm-9 col-md-6">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <img *ngIf="captchaImage" [src]="captchaImage" alt="captcha" width="180" height="60" style="border:1px solid #ccc;border-radius:4px;">
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="loadCaptcha()">{{ 'Refresh' | translate }}</button>
+        </div>
+        <input type="text" class="form-control" [formControl]="captchaAnswer" [placeholder]="'Type the characters' | translate" autocomplete="off" required>
+      </div>
+    </div>
     <div class="mb-3">
       <div class="offset-sm-3 col-sm-6">
-        <button type="submit" class="btn btn-primary" [disabled]="!loginform.valid">{{ 'Login' | translate }}</button>
+        <button type="submit" class="btn btn-primary" [disabled]="!loginform.valid || !captchaAnswer.valid">{{ 'Login' | translate }}</button>
         <button type="button" class="btn btn-link" (click)="toggleSignup()">{{ 'Create an account' | translate }}</button>
       </div>
     </div>
@@ -99,9 +110,20 @@
         <input type="text" class="form-control" formControlName="notes" [placeholder]="'Notes (optional)' | translate">
       </div>
     </div>
+
+    <div class="row mb-3">
+      <label class="col-sm-3 col-form-label">{{ 'Security check:' | translate }}</label>
+      <div class="col-sm-9 col-md-6">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <img *ngIf="captchaImage" [src]="captchaImage" alt="captcha" width="180" height="60" style="border:1px solid #ccc;border-radius:4px;">
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="loadCaptcha()">{{ 'Refresh' | translate }}</button>
+        </div>
+        <input type="text" class="form-control" [formControl]="captchaAnswer" [placeholder]="'Type the characters' | translate" autocomplete="off" required>
+      </div>
+    </div>
     <div class="mb-3">
       <div class="offset-sm-3 col-sm-6">
-        <button type="submit" class="btn btn-primary" [disabled]="!signupForm.valid">{{ 'Sign up' | translate }}</button>
+        <button type="submit" class="btn btn-primary" [disabled]="!signupForm.valid || !captchaAnswer.valid">{{ 'Sign up' | translate }}</button>
         <button type="button" class="btn btn-link" (click)="toggleSignup()">{{ 'Back to login' | translate }}</button>
       </div>
     </div>
