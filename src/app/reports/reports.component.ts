@@ -60,6 +60,8 @@ export class ReportsComponent implements OnInit, OnDestroy {
   avgPerMonth = 0;
   activeDayCount = 0;
 
+  selectedYear = 'all';
+  availableYears: string[] = [];
   selectedMonth = 'all';
   availableMonths: string[] = [];
 
@@ -141,6 +143,13 @@ export class ReportsComponent implements OnInit, OnDestroy {
     return all;
   }
 
+  onYearChange(value: string): void {
+    this.selectedYear = value;
+    this.selectedMonth = 'all';
+    this.buildReports();
+    setTimeout(() => this.drawCharts(), 0);
+  }
+
   onMonthChange(value: string): void {
     this.selectedMonth = value;
     this.buildReports();
@@ -148,17 +157,31 @@ export class ReportsComponent implements OnInit, OnDestroy {
   }
 
   private buildReports(): void {
-    const allMonths = new Set<string>();
+    const allYears = new Set<string>();
     for (const expense of this.expenses) {
+      const y = this.formatYear(new Date(expense.date_time));
+      if (y !== this.i18n.t('Unknown')) allYears.add(y);
+    }
+    this.availableYears = Array.from(allYears).sort().reverse();
+
+    const yearScoped = this.selectedYear === 'all'
+      ? this.expenses
+      : this.expenses.filter(e => this.formatYear(new Date(e.date_time)) === this.selectedYear);
+
+    const allMonths = new Set<string>();
+    for (const expense of yearScoped) {
       const month = this.formatMonth(new Date(expense.date_time));
       if (month !== this.i18n.t('Unknown')) allMonths.add(month);
     }
     this.availableMonths = Array.from(allMonths).sort().reverse();
+    if (this.selectedMonth !== 'all' && !this.availableMonths.includes(this.selectedMonth)) {
+      this.selectedMonth = 'all';
+    }
     this.displayMonth = this.selectedMonth !== 'all' ? this.selectedMonth : (this.availableMonths[0] || '');
 
     const filtered = this.selectedMonth === 'all'
-      ? this.expenses
-      : this.expenses.filter(e => this.formatMonth(new Date(e.date_time)) === this.selectedMonth);
+      ? yearScoped
+      : yearScoped.filter(e => this.formatMonth(new Date(e.date_time)) === this.selectedMonth);
 
     this.totalCount = filtered.length;
     this.totalAmount = filtered.reduce((sum, e) => sum + Number(e.qty || 0), 0);
@@ -170,17 +193,13 @@ export class ReportsComponent implements OnInit, OnDestroy {
     }
     this.activeDayCount = activeDays.size;
     this.avgPerDay = this.activeDayCount ? +(this.totalAmount / this.activeDayCount).toFixed(2) : 0;
-    if (this.selectedMonth === 'all') {
-      const months = new Set<string>();
-      for (const expense of filtered) {
-        const mo = this.formatMonth(new Date(expense.date_time));
-        if (mo !== this.i18n.t('Unknown')) months.add(mo);
-      }
-      const monthCount = months.size || 1;
-      this.avgPerMonth = +(this.totalAmount / monthCount).toFixed(2);
-    } else {
-      this.avgPerMonth = this.totalAmount;
+    const monthsForAvg = new Set<string>();
+    for (const expense of filtered) {
+      const mo = this.formatMonth(new Date(expense.date_time));
+      if (mo !== this.i18n.t('Unknown')) monthsForAvg.add(mo);
     }
+    const monthCountForAvg = monthsForAvg.size || 1;
+    this.avgPerMonth = +(this.totalAmount / monthCountForAvg).toFixed(2);
 
     const byCat = new Map<string, Row>();
     const byDay = new Map<string, Row>();
@@ -193,24 +212,28 @@ export class ReportsComponent implements OnInit, OnDestroy {
       this.add(byCat, this.categoryName(expense.category), amount);
       this.add(byDay, this.formatDay(date), amount);
     }
-    // Month/year summaries always show the full picture so the selector is useful.
-    for (const expense of this.expenses) {
+    // Month summary follows selected year; year summary always shows full picture.
+    for (const expense of yearScoped) {
       const amount = Number(expense.qty || 0);
       const date = new Date(expense.date_time);
       this.add(byMonth, this.formatMonth(date), amount);
+    }
+    for (const expense of this.expenses) {
+      const amount = Number(expense.qty || 0);
+      const date = new Date(expense.date_time);
       this.add(byYear, this.formatYear(date), amount);
     }
 
     this.byCategory = this.sortRows(Array.from(byCat.values()), true);
     const dayRows = this.sortRows(Array.from(byDay.values()), false).reverse();
-    // Avoid dumping months/years of daily rows when viewing all time.
-    this.byDay = this.selectedMonth === 'all' ? dayRows.slice(0, 30) : dayRows;
+    // Avoid dumping too many daily rows when viewing a whole year/all time.
+    this.byDay = this.selectedMonth === 'all' ? dayRows.slice(0, 31) : dayRows;
     this.byMonth = this.sortRows(Array.from(byMonth.values()), false).reverse();
     this.byYear = this.sortRows(Array.from(byYear.values()), false).reverse();
 
-    // Month x category totals (all time, like byMonth).
+    // Month x category totals (follows selected year).
     const monthCatMap = new Map<string, Map<string, number>>();
-    for (const expense of this.expenses) {
+    for (const expense of yearScoped) {
       const month = this.formatMonth(new Date(expense.date_time));
       if (month === this.i18n.t('Unknown')) continue;
       const cat = this.categoryName(expense.category);
@@ -354,6 +377,12 @@ export class ReportsComponent implements OnInit, OnDestroy {
   categoryName(category: number | string): string {
     const found = this.categories.find(c => c.id === Number(category));
     return found ? found.name : this.i18n.t('Category') + ' ' + category;
+  }
+
+  amountClass(v: number): string {
+    if (v < 0) return 'text-danger';
+    if (v > 0) return 'text-success';
+    return '';
   }
 
   private drawCharts(): void {

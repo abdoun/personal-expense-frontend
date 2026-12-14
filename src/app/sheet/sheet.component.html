@@ -29,20 +29,20 @@
           <tr *ngFor="let row of sheetRows">
             <td>{{row.day}}</td>
             <td>{{row.weekday}}</td>
-            <td *ngFor="let v of row.values" [class.text-muted]="v === null">{{ v === null ? '' : v }}</td>
-            <td class="fw-semibold">{{ row.total !== 0 ? row.total : '' }}</td>
+            <td *ngFor="let v of row.values" [class.text-muted]="v === null" [ngClass]="amountClass(v)">{{ v === null ? '' : v }}</td>
+            <td class="fw-semibold" [ngClass]="amountClass(row.total)">{{ row.total !== 0 ? row.total : '' }}</td>
           </tr>
         </tbody>
         <tfoot *ngIf="sheetRows.length">
           <tr class="fw-semibold">
             <td colspan="2">{{ 'Total' | translate }}</td>
-            <td *ngFor="let t of sheetColumnTotals">{{ t !== 0 ? t : '' }}</td>
-            <td>{{ sheetGrandTotal }}</td>
+            <td *ngFor="let t of sheetColumnTotals" [ngClass]="amountClass(t)">{{ t !== 0 ? t : '' }}</td>
+            <td [ngClass]="amountClass(sheetGrandTotal)">{{ sheetGrandTotal }}</td>
           </tr>
           <tr>
             <td colspan="2">{{ 'Average / day' | translate }}</td>
-            <td *ngFor="let a of sheetColumnAverages">{{ a !== 0 ? a : '' }}</td>
-            <td>{{ sheetAverageTotal }}</td>
+            <td *ngFor="let a of sheetColumnAverages" [ngClass]="amountClass(a)">{{ a !== 0 ? a : '' }}</td>
+            <td [ngClass]="amountClass(sheetAverageTotal)">{{ sheetAverageTotal }}</td>
           </tr>
         </tfoot>
       </table>

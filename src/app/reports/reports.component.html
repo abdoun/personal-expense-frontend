@@ -2,7 +2,14 @@
 <p class="text-muted">{{ 'Simple summary of your expenses by category, day, month and year.' | translate }}</p>
 
 <div class="row mb-3">
-  <div class="col-md-4">
+  <div class="col-md-3">
+    <label for="yearFilter" class="form-label">{{ 'Year filter' | translate }}</label>
+    <select id="yearFilter" class="form-select form-select-sm" [value]="selectedYear" (change)="onYearChange($any($event.target).value)">
+      <option value="all">{{ 'All years' | translate }}</option>
+      <option *ngFor="let y of availableYears" [value]="y">{{y}}</option>
+    </select>
+  </div>
+  <div class="col-md-3">
     <label for="monthFilter" class="form-label">{{ 'Month filter' | translate }}</label>
     <select id="monthFilter" class="form-select form-select-sm" [value]="selectedMonth" (change)="onMonthChange($any($event.target).value)">
       <option value="all">{{ 'All months' | translate }}</option>
@@ -28,7 +35,7 @@
       <div class="card">
         <div class="card-body">
           <h5 class="card-title">{{ 'Total amount' | translate }} <small class="text-muted">({{ (selectedMonth === 'all' ? 'All months' : selectedMonth) | translate }})</small></h5>
-          <p class="card-text fs-4">{{totalAmount}}</p>
+          <p class="card-text fs-4" [ngClass]="amountClass(totalAmount)">{{totalAmount}}</p>
         </div>
       </div>
     </div>
@@ -36,7 +43,7 @@
       <div class="card">
         <div class="card-body">
           <h5 class="card-title">{{ 'Average / day' | translate }} <small class="text-muted">({{ 'active days' | translate }})</small></h5>
-          <p class="card-text fs-4">{{avgPerDay}}</p>
+          <p class="card-text fs-4" [ngClass]="amountClass(avgPerDay)">{{avgPerDay}}</p>
         </div>
       </div>
     </div>
@@ -44,7 +51,7 @@
       <div class="card">
         <div class="card-body">
           <h5 class="card-title">{{ 'Average / month' | translate }} <small class="text-muted" *ngIf="selectedMonth === 'all'">({{ 'All months' | translate }})</small></h5>
-          <p class="card-text fs-4">{{avgPerMonth}}</p>
+          <p class="card-text fs-4" [ngClass]="amountClass(avgPerMonth)">{{avgPerMonth}}</p>
         </div>
       </div>
     </div>
@@ -102,16 +109,16 @@
           <tbody>
             <tr *ngFor="let row of monthCategoryRows">
               <td>{{row.month}}</td>
-              <td *ngFor="let v of row.values">{{ v !== 0 ? v : '' }}</td>
-              <td class="fw-semibold">{{row.total}}</td>
+              <td *ngFor="let v of row.values" [ngClass]="amountClass(v)">{{ v !== 0 ? v : '' }}</td>
+              <td class="fw-semibold" [ngClass]="amountClass(row.total)">{{row.total}}</td>
             </tr>
             <tr *ngIf="!monthCategoryRows.length"><td [attr.colspan]="monthCategoryCats.length + 2" class="text-muted">{{ 'No data.' | translate }}</td></tr>
           </tbody>
           <tfoot *ngIf="monthCategoryRows.length">
             <tr class="fw-semibold">
               <td>{{ 'Average / month' | translate }}</td>
-              <td *ngFor="let a of monthCategoryAverages">{{ a !== 0 ? a : '' }}</td>
-              <td>{{ monthCategoryAvgTotal }}</td>
+              <td *ngFor="let a of monthCategoryAverages" [ngClass]="amountClass(a)">{{ a !== 0 ? a : '' }}</td>
+              <td [ngClass]="amountClass(monthCategoryAvgTotal)">{{ monthCategoryAvgTotal }}</td>
             </tr>
           </tfoot>
         </table>
@@ -128,8 +135,8 @@
           <tr *ngFor="let row of byCategory">
             <td>{{row.label}}</td>
             <td>{{row.count}}</td>
-            <td>{{row.total}}</td>
-            <td>{{ row.count ? (row.total / row.count | number:'1.0-2') : '' }}</td>
+            <td [ngClass]="amountClass(row.total)">{{row.total}}</td>
+            <td [ngClass]="amountClass(row.count ? (row.total / row.count) : 0)">{{ row.count ? (row.total / row.count | number:'1.0-2') : '' }}</td>
           </tr>
           <tr *ngIf="!byCategory.length"><td colspan="4" class="text-muted">{{ 'No data.' | translate }}</td></tr>
         </tbody>
@@ -144,8 +151,8 @@
           <tr *ngFor="let row of byYear">
             <td>{{row.label}}</td>
             <td>{{row.count}}</td>
-            <td>{{row.total}}</td>
-            <td>{{ row.count ? (row.total / row.count | number:'1.0-2') : '' }}</td>
+            <td [ngClass]="amountClass(row.total)">{{row.total}}</td>
+            <td [ngClass]="amountClass(row.count ? (row.total / row.count) : 0)">{{ row.count ? (row.total / row.count | number:'1.0-2') : '' }}</td>
           </tr>
           <tr *ngIf="!byYear.length"><td colspan="4" class="text-muted">{{ 'No data.' | translate }}</td></tr>
         </tbody>
@@ -160,8 +167,8 @@
           <tr *ngFor="let row of byMonth">
             <td>{{row.label}}</td>
             <td>{{row.count}}</td>
-            <td>{{row.total}}</td>
-            <td>{{ row.count ? (row.total / row.count | number:'1.0-2') : '' }}</td>
+            <td [ngClass]="amountClass(row.total)">{{row.total}}</td>
+            <td [ngClass]="amountClass(row.count ? (row.total / row.count) : 0)">{{ row.count ? (row.total / row.count | number:'1.0-2') : '' }}</td>
           </tr>
           <tr *ngIf="!byMonth.length"><td colspan="4" class="text-muted">{{ 'No data.' | translate }}</td></tr>
         </tbody>
@@ -176,8 +183,8 @@
           <tr *ngFor="let row of byDay">
             <td>{{row.label}}</td>
             <td>{{row.count}}</td>
-            <td>{{row.total}}</td>
-            <td>{{ row.count ? (row.total / row.count | number:'1.0-2') : '' }}</td>
+            <td [ngClass]="amountClass(row.total)">{{row.total}}</td>
+            <td [ngClass]="amountClass(row.count ? (row.total / row.count) : 0)">{{ row.count ? (row.total / row.count | number:'1.0-2') : '' }}</td>
           </tr>
           <tr *ngIf="!byDay.length"><td colspan="4" class="text-muted">{{ 'No data.' | translate }}</td></tr>
         </tbody>

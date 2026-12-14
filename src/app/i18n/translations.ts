@@ -276,6 +276,8 @@ export const translations: Record<string, Translation> = {
   'No expenses for this month.': { de: 'Keine Ausgaben für diesen Monat.', ar: 'لا توجد مصروفات لهذا الشهر.', tr: 'Bu ay için gider yok.' },
   'Total (all time)': { de: 'Gesamt (gesamt)', ar: 'الإجمالي (الكل)', tr: 'Toplam (tümü)' },
   'Selected month': { de: 'Ausgewählter Monat', ar: 'الشهر المحدد', tr: 'Seçilen ay' },
+  'Year filter': { de: 'Jahresfilter', ar: 'تصفية حسب السنة', tr: 'Yıl filtresi' },
+  'All years': { de: 'Alle Jahre', ar: 'كل السنوات', tr: 'Tüm yıllar' },
   'Month filter': { de: 'Monatsfilter', ar: 'تصفية حسب الشهر', tr: 'Ay filtresi' },
   'All time': { de: 'Gesamte Zeit', ar: 'كل الوقت', tr: 'Tüm zamanlar' },
   'Sheet (Excel view)': { de: 'Tabelle (Excel-Ansicht)', ar: 'جدول (عرض إكسل)', tr: 'Tablo (Excel görünümü)' },

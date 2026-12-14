@@ -17,4 +17,16 @@ export class AppComponent {
   isLoggedIn(): boolean {
     return !!this.auth.getToken();
   }
+
+  closeNav(): void {
+    const el = document.getElementById('navbarResponsive');
+    if (!el || !el.classList.contains('show')) return;
+    const bs = (window as any).bootstrap;
+    if (bs?.Collapse) {
+      const instance = bs.Collapse.getInstance(el) || new bs.Collapse(el, { toggle: false });
+      instance.hide();
+    } else {
+      el.classList.remove('show');
+    }
+  }
 }

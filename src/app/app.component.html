@@ -1,7 +1,7 @@
   <!-- Navigation -->
   <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
     <div class="container">
-      <a class="navbar-brand d-flex align-items-center gap-2" routerLink="/">
+      <a class="navbar-brand d-flex align-items-center gap-2" routerLink="/" (click)="closeNav()">
         <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24"
              fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
              stroke-linejoin="round" aria-hidden="true">
@@ -18,31 +18,31 @@
       <div class="collapse navbar-collapse" id="navbarResponsive">
         <ul class="navbar-nav ms-auto align-items-lg-center">
           <li class="nav-item">
-            <a class="nav-link" routerLink="/">{{ 'Home' | translate }}</a>
+            <a class="nav-link" routerLink="/" (click)="closeNav()">{{ 'Home' | translate }}</a>
           </li>
           <li class="nav-item" *ngIf="isLoggedIn()">
-            <a class="nav-link" routerLink="/categories">{{ 'Categories' | translate }}</a>
+            <a class="nav-link" routerLink="/categories" (click)="closeNav()">{{ 'Categories' | translate }}</a>
           </li>
           <li class="nav-item" *ngIf="isLoggedIn()">
-            <a class="nav-link" routerLink="/expenses">{{ 'Expenses' | translate }}</a>
+            <a class="nav-link" routerLink="/expenses" (click)="closeNav()">{{ 'Expenses' | translate }}</a>
           </li>
           <li class="nav-item" *ngIf="isLoggedIn()">
-            <a class="nav-link" routerLink="/reports">{{ 'Reports' | translate }}</a>
+            <a class="nav-link" routerLink="/reports" (click)="closeNav()">{{ 'Reports' | translate }}</a>
           </li>
           <li class="nav-item" *ngIf="isLoggedIn()">
-            <a class="nav-link" routerLink="/calendar">{{ 'Calendar' | translate }}</a>
+            <a class="nav-link" routerLink="/calendar" (click)="closeNav()">{{ 'Calendar' | translate }}</a>
           </li>
           <li class="nav-item" *ngIf="isLoggedIn()">
-            <a class="nav-link" routerLink="/sheet">{{ 'Sheet' | translate }}</a>
+            <a class="nav-link" routerLink="/sheet" (click)="closeNav()">{{ 'Sheet' | translate }}</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" routerLink="/userarea">{{ (isLoggedIn() ? 'My account' : 'Login') | translate }}</a>
+            <a class="nav-link" routerLink="/userarea" (click)="closeNav()">{{ (isLoggedIn() ? 'My account' : 'Login') | translate }}</a>
           </li>
           <li class="nav-item" *ngIf="!isLoggedIn()">
-            <a class="nav-link" routerLink="/signup">{{ 'Sign up' | translate }}</a>
+            <a class="nav-link" routerLink="/signup" (click)="closeNav()">{{ 'Sign up' | translate }}</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" routerLink="/contact">{{ 'Contact' | translate }}</a>
+            <a class="nav-link" routerLink="/contact" (click)="closeNav()">{{ 'Contact' | translate }}</a>
           </li>
           <li class="nav-item language-switcher">
             <select class="form-select form-select-sm" [value]="i18n.language()"

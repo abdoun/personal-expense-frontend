@@ -146,4 +146,9 @@ export class SheetComponent implements OnInit, OnDestroy {
     const found = this.categories.find(c => c.id === Number(category));
     return found ? found.name : this.i18n.t('Category') + ' ' + category;
   }
+
+  amountClass(v: number | null): string {
+    if (v === null || v === 0) return '';
+    return v < 0 ? 'text-danger' : 'text-success';
+  }
 }
