@@ -45,6 +45,7 @@ export class ExpensesComponent implements OnInit, OnDestroy {
   pages: number = 1;
   loading: boolean = false;
   exporting: boolean = false;
+  filtersOpen = true;
 
   // Values match the backend's allow-listed filter/sort parameter names.
   filterForm = new FormGroup({
@@ -72,6 +73,10 @@ export class ExpensesComponent implements OnInit, OnDestroy {
       this.router.navigate(['/userarea']);
       return;
     }
+
+    this.filtersOpen = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? !window.matchMedia('(max-width: 767.98px)').matches
+      : true;
 
     this.usersService.showUser(this.auth.getUserId()).subscribe(user => this.user = user);
     this.getCategories();

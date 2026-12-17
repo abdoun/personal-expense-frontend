@@ -1,6 +1,12 @@
 <h3>{{ 'Browse Expenses' | translate }} <small *ngIf="categoryId" class="text-muted">— {{categoryName || categoryId}}</small></h3>
 
-<form class="row g-2 mb-3 align-items-end" [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+<div class="mb-2">
+  <button type="button" class="btn btn-outline-secondary btn-sm d-md-none" (click)="filtersOpen = !filtersOpen" [attr.aria-expanded]="filtersOpen">
+    {{ (filtersOpen ? 'Hide filters' : 'Show filters') | translate }}
+  </button>
+</div>
+
+<form class="row g-2 mb-3 align-items-end" [formGroup]="filterForm" (ngSubmit)="applyFilters()" *ngIf="filtersOpen">
   <div class="col-md-2" *ngIf="!categoryId">
     <label for="category" class="form-label">{{ 'Category' | translate }}</label>
     <select id="category" class="form-select form-select-sm" formControlName="category" (change)="applyFilters()">

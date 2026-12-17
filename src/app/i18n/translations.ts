@@ -285,6 +285,8 @@ export const translations: Record<string, Translation> = {
   'last 30 days': { de: 'letzte 30 Tage', ar: 'آخر 30 يومًا', tr: 'son 30 gün' },
   'Export data': { de: 'Daten exportieren', ar: 'تصدير البيانات', tr: 'Verileri dışa aktar' },
   'Exporting...': { de: 'Exportieren...', ar: 'جارٍ التصدير...', tr: 'Dışa aktarılıyor...' },
+  'Show filters': { de: 'Filter anzeigen', ar: 'إظهار عوامل التصفية', tr: 'Filtreleri göster' },
+  'Hide filters': { de: 'Filter ausblenden', ar: 'إخفاء عوامل التصفية', tr: 'Filtreleri gizle' },
   'By month / by category': { de: 'Nach Monat / Kategorie', ar: 'حسب الشهر / الفئة', tr: 'Aya / kategoriye göre' },
   'By month (total)': { de: 'Nach Monat (Gesamt)', ar: 'حسب الشهر (الإجمالي)', tr: 'Aya göre (toplam)' },
   'Average': { de: 'Durchschnitt', ar: 'المتوسط', tr: 'Ortalama' },
