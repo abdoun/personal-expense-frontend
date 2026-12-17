@@ -1,7 +1,7 @@
 <h3>{{ 'Browse Expenses' | translate }} <small *ngIf="categoryId" class="text-muted">— {{categoryName || categoryId}}</small></h3>
 
 <div class="mb-2">
-  <button type="button" class="btn btn-outline-secondary btn-sm d-md-none" (click)="filtersOpen = !filtersOpen" [attr.aria-expanded]="filtersOpen">
+  <button type="button" class="btn btn-outline-secondary btn-sm" (click)="filtersOpen = !filtersOpen" [attr.aria-expanded]="filtersOpen">
     {{ (filtersOpen ? 'Hide filters' : 'Show filters') | translate }}
   </button>
 </div>
