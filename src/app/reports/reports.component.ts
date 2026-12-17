@@ -402,7 +402,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
               backgroundColor: '#0d6efd'
             }]
           },
-          options: { responsive: true, plugins: { legend: { display: true } } }
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'bottom' } } }
         }));
       }
 
@@ -422,7 +422,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
               tension: 0.2
             }]
           },
-          options: { responsive: true, plugins: { legend: { display: true } } }
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'bottom' } } }
         }));
       }
 
@@ -465,7 +465,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
               backgroundColor: ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#6f42c1', '#20c997', '#fd7e14']
             }]
           },
-          options: { responsive: true }
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'bottom' } } }
         }));
       }
     } catch {

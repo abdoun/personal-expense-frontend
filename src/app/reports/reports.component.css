@@ -48,3 +48,19 @@
   white-space: nowrap;
   font-size: 0.8rem;
 }
+
+.chart-wrap {
+  position: relative;
+  height: 280px;
+}
+.chart-wrap-tall {
+  height: 340px;
+}
+@media (max-width: 767.98px) {
+  .chart-wrap {
+    height: 240px;
+  }
+  .chart-wrap-tall {
+    height: 320px;
+  }
+}

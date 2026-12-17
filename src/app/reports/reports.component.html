@@ -62,7 +62,7 @@
       <div class="card h-100">
         <div class="card-body">
           <h5 class="card-title">{{ 'By category (chart)' | translate }}</h5>
-          <canvas id="chartByCategory"></canvas>
+          <div class="chart-wrap"><canvas id="chartByCategory"></canvas></div>
           <p *ngIf="!byCategory.length" class="text-muted mb-0">{{ 'No data.' | translate }}</p>
         </div>
       </div>
@@ -71,7 +71,7 @@
       <div class="card h-100">
         <div class="card-body">
           <h5 class="card-title">{{ 'By year (chart)' | translate }}</h5>
-          <canvas id="chartByYear"></canvas>
+          <div class="chart-wrap"><canvas id="chartByYear"></canvas></div>
           <p *ngIf="!byYear.length" class="text-muted mb-0">{{ 'No data.' | translate }}</p>
         </div>
       </div>
@@ -81,7 +81,7 @@
   <div class="card mb-4">
     <div class="card-body">
       <h5 class="card-title">{{ 'By month (total)' | translate }}</h5>
-      <canvas id="chartByMonthTotal"></canvas>
+      <div class="chart-wrap"><canvas id="chartByMonthTotal"></canvas></div>
       <p *ngIf="!byMonth.length" class="text-muted mb-0">{{ 'No data.' | translate }}</p>
     </div>
   </div>
@@ -89,7 +89,7 @@
   <div class="card mb-4">
     <div class="card-body">
       <h5 class="card-title">{{ 'By month (chart)' | translate }}</h5>
-      <canvas id="chartByMonth"></canvas>
+      <div class="chart-wrap chart-wrap-tall"><canvas id="chartByMonth"></canvas></div>
       <p *ngIf="!monthCategoryRows.length" class="text-muted mb-0">{{ 'No data.' | translate }}</p>
     </div>
   </div>
