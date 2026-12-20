@@ -64,7 +64,7 @@
 
     <div class="alert alert-warning" role="alert">
       <strong>{{ 'Demo version.' | translate }}</strong> {{ 'Do not enter personal or real data — use fictional test values only.' | translate }}
-      {{ 'See the' | translate }} <a routerLink="/contact" class="alert-link">{{ 'privacy notes' | translate }}</a> {{ 'for details.' | translate }}
+      {{ 'See the' | translate }} <a routerLink="/privacy" class="alert-link">{{ 'privacy notes' | translate }}</a> {{ 'for details.' | translate }}
     </div>
 
     <router-outlet></router-outlet>
@@ -80,6 +80,16 @@
         <a class="text-white" href="https://www.abdullah-alaswad.link" target="_blank" rel="noopener noreferrer">www.abdullah-alaswad.link</a>
         · <a class="text-white" href="https://github.com/abdoun/personal-expense-frontend" target="_blank" rel="noopener noreferrer">GitHub</a>
       </p>
+      <p class="m-0 mt-2 text-center">
+        <a class="text-white text-decoration-underline" routerLink="/privacy">{{ 'Privacy notes' | translate }}</a>
+        <span class="text-white mx-2">·</span>
+        <button type="button" class="btn btn-link btn-sm text-white text-decoration-underline p-0 align-baseline"
+                (click)="consent.reset()">{{ 'Privacy settings' | translate }}</button>
+        <span class="text-white mx-2">·</span>
+        <a class="text-white text-decoration-underline" href="https://abdullah-alaswad.link/impressum" target="_blank" rel="noopener noreferrer">{{ 'Imprint' | translate }}</a>
+      </p>
     </div>
     <!-- /.container -->
   </footer>
+
+  <app-consent-banner></app-consent-banner>

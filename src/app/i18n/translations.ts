@@ -1,3 +1,5 @@
+import { privacyTranslations } from './privacy-translations';
+
 export type Language = 'de' | 'en' | 'ar' | 'tr';
 
 type Translation = { de: string; ar: string; tr: string };
@@ -29,6 +31,26 @@ export const translations: Record<string, Translation> = {
   'for details.': { de: 'für Details.', ar: 'للتفاصيل.', tr: 'için.' },
   'demo application': { de: 'Demo-Anwendung', ar: 'تطبيق تجريبي', tr: 'demo uygulaması' },
   'Abdullah Alaswad': { de: 'Abdullah Alaswad', ar: 'عبدالله الأسود', tr: 'Abdullah Alaswad' },
+  'Germany': { de: 'Deutschland', ar: 'ألمانيا', tr: 'Almanya' },
+
+  // Consent banner / footer settings
+  'We use browser storage': {
+    de: 'Wir verwenden Browserspeicher',
+    ar: 'نحن نستخدم تخزين المتصفح',
+    tr: 'Tarayıcı depolaması kullanıyoruz'
+  },
+  'This app uses sessionStorage to keep you signed in (strictly necessary). With your consent, it also stores your language preference in localStorage so it is remembered on your next visit. You can change or withdraw your decision at any time via Privacy settings in the footer.': {
+    de: 'Diese App verwendet sessionStorage, damit Sie angemeldet bleiben (zwingend erforderlich). Mit Ihrer Einwilligung speichert sie außerdem Ihre Spracheinstellung im localStorage, damit sie beim nächsten Besuch erhalten bleibt. Sie können Ihre Entscheidung jederzeit über „Datenschutzeinstellungen" im Footer ändern oder widerrufen.',
+    ar: 'تستخدم هذه التطبيق sessionStorage لإبقائك مسجّلًا الدخول (أمر ضروري تمامًا). وبموافقتك، تُخزّن أيضًا تفضيل اللغة لديك في localStorage ليتذكره عند زيارتك التالية. يمكنك تغيير قرارك أو سحبه في أي وقت عبر «إعدادات الخصوصية» في التذييل.',
+    tr: 'Bu uygulama, giriş yapmış kalmanız için sessionStorage kullanır (kesinlikle gereklidir). Onayınızla, dil tercihinizi bir sonraki ziyaretinizde hatırlanması için localStorage içinde de saklar. Kararınızı dilediğiniz zaman altbilgideki «Gizlilik ayarları» üzerinden değiştirebilir veya geri çekebilirsiniz.'
+  },
+  'Accept': { de: 'Akzeptieren', ar: 'قبول', tr: 'Kabul et' },
+  'Decline': { de: 'Ablehnen', ar: 'رفض', tr: 'Reddet' },
+  'Privacy settings': {
+    de: 'Datenschutzeinstellungen',
+    ar: 'إعدادات الخصوصية',
+    tr: 'Gizlilik ayarları'
+  },
 
   // Home
   'A small demo app for recording everyday income and expenses, organizing them into categories, and reviewing where your money goes.': {
@@ -303,5 +325,8 @@ export const translations: Record<string, Translation> = {
   'Thu': { de: 'Do', ar: 'الخميس', tr: 'Per' },
   'Fri': { de: 'Fr', ar: 'الجمعة', tr: 'Cum' },
   'Sat': { de: 'Sa', ar: 'السبت', tr: 'Cmt' },
-  'Sun': { de: 'So', ar: 'الأحد', tr: 'Paz' }
+  'Sun': { de: 'So', ar: 'الأحد', tr: 'Paz' },
+
+  // Privacy policy / legal notices (see privacy-translations.ts)
+  ...privacyTranslations
 };

@@ -1,16 +1,19 @@
 import { CommonModule } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
-import { RouterModule } from '@angular/router';
+import { provideRouter, RouterModule } from '@angular/router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AppComponent } from './app.component';
 import { AuthService } from './auth.service';
+import { ConsentService } from './consent.service';
+import { ConsentBannerComponent } from './consent/consent.component';
 import { TranslatePipe } from './i18n/translate.pipe';
 
 describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [CommonModule, RouterModule, TranslatePipe],
-      declarations: [AppComponent]
+      providers: [provideRouter([])],
+      declarations: [AppComponent, ConsentBannerComponent]
     }).compileComponents();
     TestBed.inject(AuthService).clear();
   });
@@ -42,6 +45,38 @@ describe('AppComponent', () => {
     const footer = (fixture.nativeElement as HTMLElement).querySelector('footer')?.textContent ?? '';
     expect(footer).toContain('Abdullah Alaswad');
     expect(footer).toContain('www.abdullah-alaswad.link');
+  });
+
+  it('should link to the privacy notes and imprint in the footer', async () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const footer = (fixture.nativeElement as HTMLElement).querySelector('footer') as HTMLElement;
+    const links = Array.from(footer.querySelectorAll('a'));
+
+    const privacy = links.find(a => a.textContent?.trim() === 'Privacy notes');
+    expect(privacy).toBeTruthy();
+    expect(privacy?.getAttribute('href')).toContain('/privacy');
+
+    const imprint = links.find(a => a.textContent?.trim() === 'Imprint');
+    expect(imprint).toBeTruthy();
+    expect(imprint?.getAttribute('href')).toBe('https://abdullah-alaswad.link/impressum');
+  });
+
+  it('should let the user reopen privacy settings from the footer', async () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const footer = (fixture.nativeElement as HTMLElement).querySelector('footer') as HTMLElement;
+    expect(footer.textContent).toContain('Privacy settings');
+
+    const consent = TestBed.inject(ConsentService);
+    consent.accept();
+    const button = Array.from(footer.querySelectorAll('button'))
+      .find(b => b.textContent?.trim() === 'Privacy settings') as HTMLButtonElement;
+    button.click();
+
+    expect(consent.state()).toBeNull();
   });
 
   it('should show only public links when logged out', async () => {

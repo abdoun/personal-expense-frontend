@@ -15,6 +15,8 @@ import { ContactComponent } from './contact/contact.component';
 import { ReportsComponent } from './reports/reports.component';
 import { CalendarComponent } from './calendar/calendar.component';
 import { SheetComponent } from './sheet/sheet.component';
+import { PrivacyComponent } from './privacy/privacy.component';
+import { ConsentBannerComponent } from './consent/consent.component';
 import { TranslatePipe } from './i18n/translate.pipe';
 
 @NgModule({
@@ -28,7 +30,9 @@ import { TranslatePipe } from './i18n/translate.pipe';
     ContactComponent,
     ReportsComponent,
     CalendarComponent,
-    SheetComponent
+    SheetComponent,
+    PrivacyComponent,
+    ConsentBannerComponent
   ],
   imports: [
     BrowserModule,

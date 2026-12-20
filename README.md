@@ -37,7 +37,23 @@ Node 26 or newer is required.
 | `/reports` | Simple expense reports and charts by category, day, month and year |
 | `/userarea` | Sign in, user details, and (when logged in) Account settings |
 | `/signup` | Create an account directly |
-| `/contact` | GitHub links, email, and privacy notes |
+| `/privacy` | Full privacy notes (DSGVO / GDPR and § 25 TDDDG) |
+| `/contact` | GitHub links, email, demo privacy warning and a link to `/privacy` |
+
+The footer links to `/privacy` and to the external
+[imprint](https://abdullah-alaswad.link/impressum) on the author's main site.
+The privacy notes are also available in German, Arabic and Turkish via the
+language switcher; the German version is the legally binding one.
+
+## Privacy and consent
+
+The login token in `sessionStorage` is strictly necessary for the requested
+login (§ 25(2) no. 2 TDDDG) and is used without a prompt. The language
+preference in `localStorage` is **non-essential**, so on the first visit a
+consent banner asks before it is stored (§ 25(1) TDDDG). The decision is kept
+in `app-consent`; **Privacy settings** in the footer reopens the banner so the
+choice can be changed or withdrawn, which also clears the saved language.
+Declining never blocks use of the app.
 
 The header hides **Sign up** when logged in and labels the auth link
 **Login** / **My account** accordingly. `/signup` redirects to `/userarea` for
