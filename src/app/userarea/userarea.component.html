@@ -36,6 +36,26 @@
     <hr>
     <h6 class="card-subtitle mb-2 text-danger">{{ 'Delete account' | translate }}</h6>
     <p class="text-muted small">{{ 'This removes your account, categories and expenses. This cannot be undone.' | translate }}</p>
+
+    <!-- Confirmation dialog -->
+    <div class="modal fade" id="deleteAccountModal" tabindex="-1" aria-labelledby="deleteAccountModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="deleteAccountModalLabel">{{ 'Delete account' | translate }}</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <p>{{ 'Are you sure you want to permanently delete your account? This will also remove your associated categories and expenses and cannot be undone.' | translate }}</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'Cancel' | translate }}</button>
+            <button type="button" class="btn btn-danger" (click)="confirmDelete()">{{ 'Delete' | translate }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <form [formGroup]="deleteForm" (ngSubmit)="onDeleteAccount()">
       <div class="row mb-3">
         <label for="delete_password" class="col-sm-3 col-form-label">{{ 'Confirm password:' | translate }}</label>
@@ -43,7 +63,7 @@
           <input id="delete_password" type="password" class="form-control" formControlName="password" [placeholder]="'Your password' | translate" required>
         </div>
       </div>
-      <button type="submit" class="btn btn-danger" [disabled]="!deleteForm.valid">{{ 'Delete my account' | translate }}</button>
+      <button type="submit" class="btn btn-danger w-100" [disabled]="!deleteForm.valid">{{ 'Delete my account' | translate }}</button>
     </form>
   </div>
 </div>

@@ -154,7 +154,17 @@ export class UserareaComponent implements OnInit {
     }
   }
 
+  confirmDelete(): void {
+    this.doDeleteAccount();
+  }
+
   onDeleteAccount() {
+    if (this.deleteForm.valid) {
+      this.doDeleteAccount();
+    }
+  }
+
+  doDeleteAccount() {
     if (this.deleteForm.valid) {
       this.accountMsg = '';
       this.accountSuccess = false;
