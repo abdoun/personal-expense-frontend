@@ -1,6 +1,6 @@
 import { Component, HostBinding, Input } from '@angular/core';
 
-export type IconName = 'logo' | 'pencil' | 'person' | 'receipt' | 'plus' | 'upload' | 'download';
+export type IconName = 'logo' | 'pencil' | 'person' | 'receipt' | 'plus' | 'upload' | 'download' | 'trash';
 
 /** Displays an SVG file from assets/icons as a mask, inheriting the surrounding text color. */
 @Component({

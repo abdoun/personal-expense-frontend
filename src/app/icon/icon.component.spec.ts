@@ -8,7 +8,7 @@ describe('IconComponent', () => {
   });
 
   it('references the separate SVG file for each icon name', () => {
-    for (const name of ['logo', 'pencil', 'person', 'receipt', 'plus', 'upload', 'download'] as const) {
+    for (const name of ['logo', 'pencil', 'person', 'receipt', 'plus', 'upload', 'download', 'trash'] as const) {
       const fixture = TestBed.createComponent(IconComponent);
       fixture.componentInstance.name = name;
       fixture.detectChanges();

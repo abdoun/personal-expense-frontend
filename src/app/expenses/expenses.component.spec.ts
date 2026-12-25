@@ -218,6 +218,29 @@ describe('ExpensesComponent', () => {
       .flush({ total: 3, limit: 100, offset: 0, items: items(3) });
   });
 
+  it('should use icon-only edit and delete buttons and show import guidance', () => {
+    httpMock.expectOne(req => req.url === '/api/expenses/')
+      .flush({ total: 1, limit: 100, offset: 0, items: items(1) });
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+
+    for (const label of ['Edit', 'Delete']) {
+      const buttons = Array.from(root.querySelectorAll(`button[aria-label="${label}"]`));
+      expect(buttons.length).toBe(1);
+      expect(buttons[0].querySelector('app-icon .app-icon')).toBeTruthy();
+      expect(buttons[0].textContent?.trim()).toBe('');
+    }
+    expect(root.textContent).toContain('Import CSV help');
+
+    const toolbar = root.querySelector('.d-flex.flex-wrap.align-items-center') as HTMLElement;
+    expect(toolbar.textContent).toContain('Hide filters');
+    expect(toolbar.textContent).toContain('Export data');
+    expect(toolbar.textContent).toContain('Import data');
+
+    expect(root.querySelector('table')?.compareDocumentPosition(root.querySelector('nav[aria-label="Expense pages"]')!))
+      .toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
   it('should filter by category on the general expenses list', () => {
     httpMock.expectOne(req => req.url === '/api/expenses/')
       .flush({ total: 12, limit: 5, offset: 0, items: items(5) });

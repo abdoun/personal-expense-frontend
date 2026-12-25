@@ -30,6 +30,7 @@ export class CategoriesComponent implements OnInit {
   });
   msg: string = '';
   success = false;
+  deletingId: number | null = null;
   //loading : string = '<div class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div></div>';
 
   constructor(private categoriesService: CategoriesService,
@@ -57,10 +58,11 @@ export class CategoriesComponent implements OnInit {
     }
 
     async deleteCategory(id: number) {
-      $('.delete-button-' + id).html('<div class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div></div>');
+      if (this.deletingId !== null) return;
+      this.deletingId = id;
       this.categoriesService.deleteCategory(id).subscribe(result => this.msg = result);
       await this.delay(3000);
-      $('.delete-button-' + id).html(this.i18n.t('Delete'));
+      this.deletingId = null;
       location.reload();
     }
 

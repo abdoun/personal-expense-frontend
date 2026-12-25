@@ -170,6 +170,11 @@ export const translations: Record<string, Translation> = {
   'Imported:': { de: 'Importiert:', ar: 'تم الاستيراد:', tr: 'İçe aktarılan:' },
   'Skipped:': { de: 'Übersprungen:', ar: 'تم التخطي:', tr: 'Atlanan:' },
   'Import failed.': { de: 'Import fehlgeschlagen.', ar: 'فشل الاستيراد.', tr: 'İçe aktarma başarısız.' },
+  'Import CSV help': {
+    de: 'CSV-Datei mit den Spalten date_time, category, qty und notes importieren (wie die exportierte Datei). Die Kategorie muss einem vorhandenen Kategorienamen oder einer ID entsprechen; ungültige Zeilen werden übersprungen.',
+    ar: 'استيراد ملف CSV بالأعمدة date_time و category و qty و notes (مثل الملف المُصدَّر). يجب أن تطابق الفئة اسم فئة موجودًا أو معرّفها؛ تُتخطى الصفوف غير الصالحة.',
+    tr: 'date_time, category, qty ve notes sütunlarını içeren bir CSV dosyası içe aktarın (dışa aktarılan dosya gibi). Kategori mevcut bir kategori adı veya kimliğiyle eşleşmelidir; geçersiz satırlar atlanır.'
+  },
   'Add': { de: 'Hinzufügen', ar: 'إضافة', tr: 'Ekle' },
   'Edit/Add Expense': { de: 'Ausgabe bearbeiten/hinzufügen', ar: 'تعديل/إضافة مصروف', tr: 'Gider düzenle/ekle' },
   'Date:': { de: 'Datum:', ar: 'التاريخ:', tr: 'Tarih:' },

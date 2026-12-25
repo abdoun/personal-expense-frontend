@@ -46,6 +46,7 @@ export class ExpensesComponent implements OnInit, OnDestroy {
   loading: boolean = false;
   exporting: boolean = false;
   importing: boolean = false;
+  deletingId: number | null = null;
   importSummary: { imported: number; skipped: number } | null = null;
   importFailed = false;
   filtersOpen = true;
@@ -361,13 +362,14 @@ export class ExpensesComponent implements OnInit, OnDestroy {
   }
 
   async deleteExpense(id: number) {
-    $('#deleteButton-' + id).html('<div class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div></div>');
+    if (this.deletingId !== null) return;
+    this.deletingId = id;
     this.expensesService.deleteExpense(id).subscribe(result => {
       this.msg = result;
       this.success = true;
     });
     await this.delay(3000);
-    $('#deleteButton-' + id).html('Delete');
+    this.deletingId = null;
     location.reload();
   }
 

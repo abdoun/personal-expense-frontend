@@ -27,7 +27,12 @@
                     data-bs-toggle="modal" data-bs-target="#ModalEdit">
               <app-icon name="pencil"></app-icon>
             </button>
-            <button (click)="deleteCategory(category.id)" class="btn btn-danger btn-sm delete-button-{{category.id}}">{{ 'Delete' | translate }}</button>
+            <button (click)="deleteCategory(category.id)" class="btn btn-danger btn-sm d-inline-flex align-items-center justify-content-center"
+                    [attr.title]="'Delete' | translate" [attr.aria-label]="'Delete' | translate"
+                    [disabled]="deletingId === category.id">
+              <span *ngIf="deletingId === category.id" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+              <app-icon *ngIf="deletingId !== category.id" name="trash"></app-icon>
+            </button>
           </div>
         </th>
         <td class="text-break">{{ category.name }}</td>
@@ -59,7 +64,12 @@
                 data-bs-toggle="modal" data-bs-target="#ModalEdit">
           <app-icon name="pencil"></app-icon>
         </button>
-        <button (click)="deleteCategory(category.id)" class="btn btn-danger btn-sm delete-button-{{category.id}}">{{ 'Delete' | translate }}</button>
+        <button (click)="deleteCategory(category.id)" class="btn btn-danger btn-sm d-inline-flex align-items-center justify-content-center"
+                [attr.title]="'Delete' | translate" [attr.aria-label]="'Delete' | translate"
+                [disabled]="deletingId === category.id">
+          <span *ngIf="deletingId === category.id" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+          <app-icon *ngIf="deletingId !== category.id" name="trash"></app-icon>
+        </button>
       </div>
       <h5 class="card-title text-break mb-3">{{ category.name }}</h5>
       <div class="d-flex gap-2 flex-wrap">

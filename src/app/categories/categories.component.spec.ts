@@ -39,9 +39,10 @@ describe('CategoriesComponent', () => {
     component.categories = [{ id: 1, name: 'Food', notes: '', user: 1 } as any];
     fixture.detectChanges();
     const buttons = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button[aria-label]'))
-      .filter(b => ['Edit', 'User', 'Expenses'].includes(b.getAttribute('aria-label') || ''));
+      .filter(b => ['Edit', 'Delete', 'User', 'Expenses'].includes(b.getAttribute('aria-label') || ''));
     const labels = buttons.map(b => b.getAttribute('aria-label'));
     expect(labels).toContain('Edit');
+    expect(labels).toContain('Delete');
     expect(labels).toContain('User');
     expect(labels).toContain('Expenses');
     for (const button of buttons) {
