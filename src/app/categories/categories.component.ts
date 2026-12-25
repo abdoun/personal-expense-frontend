@@ -57,10 +57,10 @@ export class CategoriesComponent implements OnInit {
     }
 
     async deleteCategory(id: number) {
-      $('#deleteButton-' + id).html('<div class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div></div>');
+      $('.delete-button-' + id).html('<div class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div></div>');
       this.categoriesService.deleteCategory(id).subscribe(result => this.msg = result);
       await this.delay(3000);
-      $('#deleteButton-' + id).html('Delete');
+      $('.delete-button-' + id).html(this.i18n.t('Delete'));
       location.reload();
     }
 

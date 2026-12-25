@@ -1,40 +1,81 @@
-<h3>{{ 'Browse categories' | translate }}</h3>
+<div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+  <h3 class="mb-0">{{ 'Browse categories' | translate }}</h3>
+  <button (click)="addCategory()" class="btn btn-primary d-inline-flex align-items-center justify-content-center"
+          [attr.title]="'Add' | translate" [attr.aria-label]="'Add' | translate"
+          data-bs-toggle="modal" data-bs-target="#ModalEdit">
+    <app-icon name="plus"></app-icon>
+  </button>
+</div>
 
-<table class="table table-hover">
-  <thead>
-    <tr>
-      <th scope="col"><button (click)="addCategory()" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#ModalEdit">+</button></th>
-      <th scope="col">{{ 'Name' | translate }}</th>
-      <th scope="col">{{ 'Notes' | translate }}</th>
-      <th scope="col">{{ 'User' | translate }}</th>
-      <th scope="col">{{ 'Expenses' | translate }}</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr *ngFor="let category of categories">
-      <th scope="row">
-        <div class="d-inline-flex gap-1 flex-wrap">
-          <button (click)="editCategory(category.id)" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#ModalEdit">{{ 'Edit' | translate }}</button>
-          <button (click)="deleteCategory(category.id)" id="deleteButton-{{category.id}}" class="btn btn-danger"> - </button>
-        </div>
-      </th>
-      <td>{{ category.name }}</td>
-      <td>{{ category.notes }}</td>
-      <td>
-        <button (click)="getUser(category.user)" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#ModalCenter">
-          {{ 'User' | translate }}
-        </button>
-      </td>
-      <td>
-        <button (click)="getExpensesByCategory(category.id)" class="btn btn-primary">
-          {{ 'Expenses' | translate }}
-        </button>
-      </td>
-    </tr>
-    
-  </tbody>
-</table>
+<!-- Desktop table -->
+<div class="table-responsive d-none d-md-block">
+  <table class="table table-hover align-middle">
+    <thead>
+      <tr>
+        <th scope="col"></th>
+        <th scope="col">{{ 'Name' | translate }}</th>
+        <th scope="col">{{ 'User' | translate }}</th>
+        <th scope="col">{{ 'Expenses' | translate }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let category of categories">
+        <th scope="row">
+          <div class="d-inline-flex gap-1 flex-wrap">
+            <button (click)="editCategory(category.id)" class="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center"
+                    [attr.title]="'Edit' | translate" [attr.aria-label]="'Edit' | translate"
+                    data-bs-toggle="modal" data-bs-target="#ModalEdit">
+              <app-icon name="pencil"></app-icon>
+            </button>
+            <button (click)="deleteCategory(category.id)" class="btn btn-danger btn-sm delete-button-{{category.id}}">{{ 'Delete' | translate }}</button>
+          </div>
+        </th>
+        <td class="text-break">{{ category.name }}</td>
+        <td>
+          <button (click)="getUser(category.user)" class="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center"
+                  [attr.title]="'User' | translate" [attr.aria-label]="'User' | translate"
+                  data-bs-toggle="modal" data-bs-target="#ModalCenter">
+            <app-icon name="person"></app-icon>
+          </button>
+        </td>
+        <td>
+          <button (click)="getExpensesByCategory(category.id)" class="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center"
+                  [attr.title]="'Expenses' | translate" [attr.aria-label]="'Expenses' | translate">
+            <app-icon name="receipt"></app-icon>
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 
+<!-- Mobile cards -->
+<div class="d-md-none">
+  <div class="card mb-3" *ngFor="let category of categories">
+    <div class="card-body">
+      <div class="d-flex gap-1 flex-wrap mb-2">
+        <button (click)="editCategory(category.id)" class="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center"
+                [attr.title]="'Edit' | translate" [attr.aria-label]="'Edit' | translate"
+                data-bs-toggle="modal" data-bs-target="#ModalEdit">
+          <app-icon name="pencil"></app-icon>
+        </button>
+        <button (click)="deleteCategory(category.id)" class="btn btn-danger btn-sm delete-button-{{category.id}}">{{ 'Delete' | translate }}</button>
+      </div>
+      <h5 class="card-title text-break mb-3">{{ category.name }}</h5>
+      <div class="d-flex gap-2 flex-wrap">
+        <button (click)="getUser(category.user)" class="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center"
+                [attr.title]="'User' | translate" [attr.aria-label]="'User' | translate"
+                data-bs-toggle="modal" data-bs-target="#ModalCenter">
+          <app-icon name="person"></app-icon>
+        </button>
+        <button (click)="getExpensesByCategory(category.id)" class="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center"
+                [attr.title]="'Expenses' | translate" [attr.aria-label]="'Expenses' | translate">
+          <app-icon name="receipt"></app-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- Modal -->
 <div class="modal fade" id="ModalCenter" tabindex="-1" role="dialog" aria-labelledby="ModalCenterTitle" aria-hidden="true">

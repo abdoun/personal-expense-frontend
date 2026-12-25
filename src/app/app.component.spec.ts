@@ -6,6 +6,7 @@ import { AppComponent } from './app.component';
 import { AuthService } from './auth.service';
 import { ConsentService } from './consent.service';
 import { ConsentBannerComponent } from './consent/consent.component';
+import { IconComponent } from './icon/icon.component';
 import { TranslatePipe } from './i18n/translate.pipe';
 
 describe('AppComponent', () => {
@@ -13,9 +14,10 @@ describe('AppComponent', () => {
     await TestBed.configureTestingModule({
       imports: [CommonModule, RouterModule, TranslatePipe],
       providers: [provideRouter([])],
-      declarations: [AppComponent, ConsentBannerComponent]
+      declarations: [AppComponent, ConsentBannerComponent, IconComponent]
     }).compileComponents();
     TestBed.inject(AuthService).clear();
+    sessionStorage.removeItem('demo-notice-dismissed');
   });
 
   it('should create the app', () => {
@@ -34,8 +36,26 @@ describe('AppComponent', () => {
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.navbar-brand')?.textContent).toContain('Personal Expense');
-    expect(compiled.querySelector('.navbar-brand svg')).toBeTruthy();
+    expect(compiled.querySelector('.navbar-brand app-icon')).toBeTruthy();
     expect(compiled.querySelector('.navbar-brand .badge')?.textContent).toContain('Demo version');
+  });
+
+  it('should allow dismissing the demo warning across the app', async () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.alert-warning')).toBeTruthy();
+
+    const close = root.querySelector('.alert-warning .btn-close') as HTMLButtonElement;
+    close.click();
+    fixture.detectChanges();
+    expect(root.querySelector('.alert-warning')).toBeNull();
+    expect(sessionStorage.getItem('demo-notice-dismissed')).toBe('1');
+
+    const reopened = TestBed.createComponent(AppComponent);
+    reopened.detectChanges();
+    expect((reopened.nativeElement as HTMLElement).querySelector('.alert-warning')).toBeNull();
   });
 
   it('should show the author name and website in the footer', async () => {

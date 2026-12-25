@@ -1,5 +1,26 @@
 <h3>{{ 'Browse Expenses' | translate }} <small *ngIf="categoryId" class="text-muted">— {{categoryName || categoryId}}</small></h3>
 
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <button type="button" class="btn btn-outline-success btn-sm d-inline-flex align-items-center gap-1"
+          (click)="exportData()" [disabled]="exporting">
+    <app-icon name="download" [size]="14"></app-icon>
+    {{ (exporting ? 'Exporting...' : 'Export data') | translate }}
+  </button>
+  <button type="button" class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1"
+          (click)="importFile.click()" [disabled]="importing">
+    <app-icon name="upload" [size]="14"></app-icon>
+    {{ (importing ? 'Importing...' : 'Import data') | translate }}
+  </button>
+  <input #importFile type="file" accept=".csv,text/csv" class="d-none" (change)="importData($event)">
+</div>
+<div *ngIf="importSummary || importFailed" class="alert py-2 small"
+     [ngClass]="importFailed ? 'alert-danger' : (importSummary?.imported ? 'alert-success' : 'alert-warning')">
+  <ng-container *ngIf="importFailed">{{ 'Import failed.' | translate }}</ng-container>
+  <ng-container *ngIf="importSummary">
+    {{ 'Imported:' | translate }} {{importSummary.imported}} · {{ 'Skipped:' | translate }} {{importSummary.skipped}}
+  </ng-container>
+</div>
+
 <div class="mb-2">
   <button type="button" class="btn btn-outline-secondary btn-sm" (click)="filtersOpen = !filtersOpen" [attr.aria-expanded]="filtersOpen">
     {{ (filtersOpen ? 'Hide filters' : 'Show filters') | translate }}
@@ -46,7 +67,6 @@
   <div class="col-auto d-inline-flex gap-1">
     <button type="submit" class="btn btn-primary btn-sm">{{ 'Apply' | translate }}</button>
     <button type="button" class="btn btn-outline-secondary btn-sm" (click)="clearFilters()">{{ 'Clear' | translate }}</button>
-    <button type="button" class="btn btn-outline-success btn-sm" (click)="exportData()" [disabled]="exporting">{{ (exporting ? 'Exporting...' : 'Export data') | translate }}</button>
   </div>
 </form>
 
@@ -69,7 +89,13 @@
 <table class="table table-hover table-sm">
     <thead>
       <tr>
-        <th scope="col">{{ 'Count' | translate }}: {{count}} <button (click)="addExpense()" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#ModalEdit">+</button></th>
+        <th scope="col">{{ 'Count' | translate }}: {{count}}
+          <button (click)="addExpense()" class="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center"
+                  [attr.title]="'Add' | translate" [attr.aria-label]="'Add' | translate"
+                  data-bs-toggle="modal" data-bs-target="#ModalEdit">
+            <app-icon name="plus" [size]="14"></app-icon>
+          </button>
+        </th>
         <th scope="col">{{ 'Quantity' | translate }}</th>
         <th scope="col">{{ 'Date and Time' | translate }}</th>
         <th scope="col">{{ 'Notes' | translate }}</th>
@@ -80,7 +106,11 @@
       <tr *ngFor="let expense of expenses">
         <th scope="row">
           <div class="d-inline-flex gap-1 flex-wrap">
-            <button (click)="editExpense(expense.id)" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#ModalEdit">{{ 'Edit' | translate }}</button>
+            <button (click)="editExpense(expense.id)" class="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center"
+                    [attr.title]="'Edit' | translate" [attr.aria-label]="'Edit' | translate"
+                    data-bs-toggle="modal" data-bs-target="#ModalEdit">
+              <app-icon name="pencil" [size]="14"></app-icon>
+            </button>
             <button (click)="deleteExpense(expense.id)" id="deleteButton-{{expense.id}}" class="btn btn-primary btn-sm">{{ 'Delete' | translate }}</button>
           </div>
         </th>

@@ -2,13 +2,7 @@
   <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
     <div class="container">
       <a class="navbar-brand d-flex align-items-center gap-2" routerLink="/" (click)="closeNav()">
-        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24"
-             fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-             stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="5" width="18" height="15" rx="2"></rect>
-          <path d="M3 9h18M7 14h4"></path>
-          <circle cx="17" cy="14" r="1.3" fill="currentColor" stroke="none"></circle>
-        </svg>
+        <app-icon name="logo" class="brand-icon"></app-icon>
         <span>{{ title }}</span>
         <span class="badge bg-warning text-dark">{{ 'Demo version' | translate }}</span>
       </a>
@@ -62,9 +56,12 @@
   <!-- Page Content -->
   <div class="container mt-5 pt-4">
 
-    <div class="alert alert-warning" role="alert">
-      <strong>{{ 'Demo version.' | translate }}</strong> {{ 'Do not enter personal or real data — use fictional test values only.' | translate }}
-      {{ 'See the' | translate }} <a routerLink="/privacy" class="alert-link">{{ 'privacy notes' | translate }}</a> {{ 'for details.' | translate }}
+    <div *ngIf="showDemoNotice" class="alert alert-warning d-flex align-items-start gap-2" role="alert">
+      <div class="flex-grow-1">
+        <strong>{{ 'Demo version.' | translate }}</strong> {{ 'Do not enter personal or real data — use fictional test values only.' | translate }}
+        {{ 'See the' | translate }} <a routerLink="/privacy" class="alert-link">{{ 'privacy notes' | translate }}</a> {{ 'for details.' | translate }}
+      </div>
+      <button type="button" class="btn-close flex-shrink-0" (click)="dismissDemoNotice()" [attr.aria-label]="'Close' | translate"></button>
     </div>
 
     <router-outlet></router-outlet>

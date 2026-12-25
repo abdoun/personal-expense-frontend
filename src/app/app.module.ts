@@ -17,6 +17,7 @@ import { CalendarComponent } from './calendar/calendar.component';
 import { SheetComponent } from './sheet/sheet.component';
 import { PrivacyComponent } from './privacy/privacy.component';
 import { ConsentBannerComponent } from './consent/consent.component';
+import { IconComponent } from './icon/icon.component';
 import { TranslatePipe } from './i18n/translate.pipe';
 
 @NgModule({
@@ -32,7 +33,8 @@ import { TranslatePipe } from './i18n/translate.pipe';
     CalendarComponent,
     SheetComponent,
     PrivacyComponent,
-    ConsentBannerComponent
+    ConsentBannerComponent,
+    IconComponent
   ],
   imports: [
     BrowserModule,

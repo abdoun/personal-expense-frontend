@@ -9,6 +9,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthService } from '../auth.service';
 import { Expense } from '../Expense';
 import { ExpensesComponent } from './expenses.component';
+import { IconComponent } from '../icon/icon.component';
 import { TranslatePipe } from '../i18n/translate.pipe';
 
 const items = (count: number): Expense[] =>
@@ -31,7 +32,7 @@ describe('ExpensesComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [CommonModule, ReactiveFormsModule, TranslatePipe],
-      declarations: [ExpensesComponent],
+      declarations: [ExpensesComponent, IconComponent],
       providers: [{
         provide: ActivatedRoute,
         useValue: { paramMap: params, queryParamMap: queryParams }
@@ -180,6 +181,41 @@ describe('ExpensesComponent', () => {
     expect(component.filterForm.value.sort).toBe('date_time');
     expect(component.filterForm.value.category).toBe('');
     expect(navigate).toHaveBeenCalledWith(['/expenses', 0], { queryParams: {} });
+  });
+
+  it('should import expenses from CSV and refresh the list', async () => {
+    httpMock.expectOne(req => req.url === '/api/expenses/')
+      .flush({ total: 1, limit: 100, offset: 0, items: items(1) });
+
+    const csv = 'id,date_time,category,qty,notes\r\n'
+      + '9,2026-11-08 10:00:00,Food,-12.5,"coffee, ""special"""\r\n'
+      + '10,2026-11-09 10:00:00,Unknown,-5,skip me\r\n'
+      + '11,2026-11-10 10:00:00,2,-3,id category\r\n';
+    const file = { text: async () => csv } as File;
+    const event = { target: { files: [file], value: 'expenses.csv' } } as unknown as Event;
+
+    const pending = component.importData(event);
+    let finished = false;
+    pending.then(() => { finished = true; });
+    const bodies: unknown[] = [];
+    for (let i = 0; i < 20 && !finished; i++) {
+      await Promise.resolve();
+      for (const req of httpMock.match(r => r.url === '/api/expenses/add')) {
+        bodies.push(req.request.body);
+        req.flush(100 + bodies.length);
+      }
+    }
+    await pending;
+
+    expect(bodies).toEqual([
+      { qty: -12.5, category: 2, date_time: '2026-11-08 10:00:00', notes: 'coffee, "special"' },
+      { qty: -3, category: 2, date_time: '2026-11-10 10:00:00', notes: 'id category' }
+    ]);
+
+    expect(component.importSummary).toEqual({ imported: 2, skipped: 1 });
+    expect(component.importing).toBe(false);
+    httpMock.expectOne(req => req.url === '/api/expenses/')
+      .flush({ total: 3, limit: 100, offset: 0, items: items(3) });
   });
 
   it('should filter by category on the general expenses list', () => {

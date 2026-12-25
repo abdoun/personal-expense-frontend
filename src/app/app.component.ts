@@ -12,8 +12,24 @@ import { ConsentService } from './consent.service';
 })
 export class AppComponent {
   title = 'Personal Expense';
+  showDemoNotice = true;
 
-  constructor(private auth: AuthService, public i18n: I18nService, public consent: ConsentService) { }
+  constructor(private auth: AuthService, public i18n: I18nService, public consent: ConsentService) {
+    try {
+      this.showDemoNotice = sessionStorage.getItem('demo-notice-dismissed') !== '1';
+    } catch {
+      // Storage may be unavailable; show the notice.
+    }
+  }
+
+  dismissDemoNotice(): void {
+    this.showDemoNotice = false;
+    try {
+      sessionStorage.setItem('demo-notice-dismissed', '1');
+    } catch {
+      // The notice stays dismissed for this session.
+    }
+  }
 
   isLoggedIn(): boolean {
     return !!this.auth.getToken();

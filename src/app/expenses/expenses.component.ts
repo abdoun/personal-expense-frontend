@@ -45,6 +45,9 @@ export class ExpensesComponent implements OnInit, OnDestroy {
   pages: number = 1;
   loading: boolean = false;
   exporting: boolean = false;
+  importing: boolean = false;
+  importSummary: { imported: number; skipped: number } | null = null;
+  importFailed = false;
   filtersOpen = true;
 
   // Values match the backend's allow-listed filter/sort parameter names.
@@ -246,6 +249,108 @@ export class ExpensesComponent implements OnInit, OnDestroy {
     } finally {
       this.exporting = false;
     }
+  }
+
+  /** Imports expenses from a CSV file in the same format produced by exportData(). */
+  async importData(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+
+    this.importing = true;
+    this.importSummary = null;
+    this.importFailed = false;
+    try {
+      const text = await file.text();
+      this.importSummary = await this.importCsv(text);
+      this.loadExpenses();
+    } catch {
+      this.importFailed = true;
+    } finally {
+      this.importing = false;
+    }
+  }
+
+  private async importCsv(text: string): Promise<{ imported: number; skipped: number }> {
+    const rows = this.parseCsv(text);
+    if (!rows.length) return { imported: 0, skipped: 0 };
+
+    const header = rows[0].map(cell => cell.trim().toLowerCase());
+    const hasHeader = header.includes('qty') && header.includes('category');
+    const column = (name: string, fallback: number): number => {
+      const index = hasHeader ? header.indexOf(name) : -1;
+      return index >= 0 ? index : fallback;
+    };
+    const dateCol = column('date_time', 1);
+    const categoryCol = column('category', 2);
+    const qtyCol = column('qty', 3);
+    const notesCol = column('notes', 4);
+
+    let imported = 0;
+    let skipped = 0;
+    for (const row of rows.slice(hasHeader ? 1 : 0)) {
+      const categoryText = (row[categoryCol] ?? '').trim();
+      const qtyText = (row[qtyCol] ?? '').trim();
+      const dateTime = (row[dateCol] ?? '').trim();
+      const notes = row[notesCol] ?? '';
+      const category = this.categories.find(c =>
+        (c.name || '').toLowerCase() === categoryText.toLowerCase() || String(c.id) === categoryText
+      );
+      const qty = Number(qtyText);
+      if (!category || qtyText === '' || !Number.isFinite(qty) || !dateTime) {
+        skipped++;
+        continue;
+      }
+      try {
+        await firstValueFrom(this.expensesService.addExpense(qty, category.id, dateTime, notes));
+        imported++;
+      } catch {
+        skipped++;
+      }
+    }
+    return { imported, skipped };
+  }
+
+  /** Parses RFC 4180 style CSV, including quoted commas, escaped quotes and CRLF. */
+  private parseCsv(text: string): string[][] {
+    const input = text.replace(/^\uFEFF/, '');
+    const rows: string[][] = [];
+    let row: string[] = [];
+    let field = '';
+    let inQuotes = false;
+
+    for (let i = 0; i < input.length; i++) {
+      const ch = input[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (input[i + 1] === '"') {
+            field += '"';
+            i++;
+          } else {
+            inQuotes = false;
+          }
+        } else {
+          field += ch;
+        }
+      } else if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ',') {
+        row.push(field);
+        field = '';
+      } else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && input[i + 1] === '\n') i++;
+        row.push(field);
+        field = '';
+        if (row.some(cell => cell.trim() !== '')) rows.push(row);
+        row = [];
+      } else {
+        field += ch;
+      }
+    }
+    row.push(field);
+    if (row.some(cell => cell.trim() !== '')) rows.push(row);
+    return rows;
   }
 
   getCategories(): void {
