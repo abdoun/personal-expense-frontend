@@ -7,6 +7,7 @@ import { CategoriesService } from '../categories.service';
 import { Category } from '../Category';
 import { Expense } from '../Expense';
 import { ExpensesService } from '../expenses.service';
+import { loadAllExpenses } from '../expenses-loader';
 import { I18nService } from '../i18n/i18n.service';
 
 Chart.register(...registerables);
@@ -110,7 +111,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
     try {
       const catResult = await firstValueFrom(this.categoriesService.getCategories({ limit: 100 }));
       this.categories = catResult && catResult.items ? catResult.items : [];
-      this.expenses = await this.loadAllExpenses();
+      this.expenses = await loadAllExpenses(this.expensesService);
       this.buildReports();
       // Let the view render canvases before drawing charts.
       setTimeout(() => this.drawCharts(), 0);
@@ -119,28 +120,6 @@ export class ReportsComponent implements OnInit, OnDestroy {
     } finally {
       this.loading = false;
     }
-  }
-
-  private async loadAllExpenses(): Promise<Expense[]> {
-    const all: Expense[] = [];
-    const limit = 100;
-    let offset = 0;
-    let total = 0;
-
-    do {
-      const page = await firstValueFrom(this.expensesService
-        .getAllExpenses({ limit, offset, sort: 'date_time', order: 'desc' }));
-      const items: Expense[] = page && page.items ? page.items : [];
-      total = page && typeof page.total === 'number' ? page.total : items.length;
-      all.push(...items);
-      offset += limit;
-      // Safety cap for the demo.
-      if (offset > 1000) {
-        break;
-      }
-    } while (all.length < total);
-
-    return all;
   }
 
   onYearChange(value: string): void {

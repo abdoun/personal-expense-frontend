@@ -245,7 +245,7 @@ export class ExpensesComponent implements OnInit, OnDestroy {
         total = typeof result?.total === 'number' ? result.total : items.length;
         all.push(...items);
         offset += 100;
-        if (offset > 5000) break;
+        if (!items.length) break;
       } while (all.length < total);
 
       const header = ['id', 'date_time', 'category', 'qty', 'notes'];

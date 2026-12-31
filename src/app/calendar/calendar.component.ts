@@ -6,6 +6,7 @@ import { CategoriesService } from '../categories.service';
 import { Category } from '../Category';
 import { Expense } from '../Expense';
 import { ExpensesService } from '../expenses.service';
+import { loadAllExpenses } from '../expenses-loader';
 import { I18nService } from '../i18n/i18n.service';
 
 interface CalendarCell {
@@ -59,7 +60,7 @@ export class CalendarComponent implements OnInit, OnDestroy {
     try {
       const catResult = await firstValueFrom(this.categoriesService.getCategories({ limit: 100 }));
       this.categories = catResult?.items || [];
-      this.expenses = await this.loadAllExpenses();
+      this.expenses = await loadAllExpenses(this.expensesService);
       const months = new Set<string>();
       for (const e of this.expenses) {
         const m = this.formatMonth(new Date(e.date_time));
@@ -73,21 +74,6 @@ export class CalendarComponent implements OnInit, OnDestroy {
     } finally {
       this.loading = false;
     }
-  }
-
-  private async loadAllExpenses(): Promise<Expense[]> {
-    const all: Expense[] = [];
-    let offset = 0;
-    let total = 0;
-    do {
-      const page = await firstValueFrom(this.expensesService.getAllExpenses({ limit: 100, offset, sort: 'date_time', order: 'desc' }));
-      const items: Expense[] = page?.items || [];
-      total = typeof page?.total === 'number' ? page.total : items.length;
-      all.push(...items);
-      offset += 100;
-      if (offset > 1000) break;
-    } while (all.length < total);
-    return all;
   }
 
   onMonthChange(value: string): void { this.selectedMonth = value; this.build(); }
