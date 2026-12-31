@@ -183,39 +183,78 @@ describe('ExpensesComponent', () => {
     expect(navigate).toHaveBeenCalledWith(['/expenses', 0], { queryParams: {} });
   });
 
-  it('should import expenses from CSV and refresh the list', async () => {
+  const selectFile = async (name: string, content: string): Promise<void> => {
+    const file = { name, text: async () => content } as File;
+    const input = { files: [file], value: name } as unknown as HTMLInputElement;
+    component.onImportFileSelected({ target: input } as unknown as Event);
+    for (let i = 0; i < 5; i++) await Promise.resolve();
+  };
+
+  it('should reject files that are neither csv nor txt', async () => {
     httpMock.expectOne(req => req.url === '/api/expenses/')
       .flush({ total: 1, limit: 100, offset: 0, items: items(1) });
 
-    const csv = 'id,date_time,category,qty,notes\r\n'
-      + '9,2026-11-08 10:00:00,Food,-12.5,"coffee, ""special"""\r\n'
-      + '10,2026-11-09 10:00:00,Unknown,-5,skip me\r\n'
-      + '11,2026-11-10 10:00:00,2,-3,id category\r\n';
-    const file = { text: async () => csv } as File;
-    const event = { target: { files: [file], value: 'expenses.csv' } } as unknown as Event;
+    await selectFile('expenses.xlsx', 'date_time,category,qty\n2026-01-01,Food,-5');
+    expect(component.importFatalError).toBe('Only .csv or .txt files are allowed.');
+    expect(component.importReport).toBeNull();
+  });
 
-    const pending = component.importData(event);
-    let finished = false;
-    pending.then(() => { finished = true; });
-    const bodies: unknown[] = [];
-    for (let i = 0; i < 20 && !finished; i++) {
-      await Promise.resolve();
-      for (const req of httpMock.match(r => r.url === '/api/expenses/add')) {
-        bodies.push(req.request.body);
-        req.flush(100 + bodies.length);
-      }
-    }
-    await pending;
-
-    expect(bodies).toEqual([
-      { qty: -12.5, category: 2, date_time: '2026-11-08 10:00:00', notes: 'coffee, "special"' },
-      { qty: -3, category: 2, date_time: '2026-11-10 10:00:00', notes: 'id category' }
-    ]);
-
-    expect(component.importSummary).toEqual({ imported: 2, skipped: 1 });
-    expect(component.importing).toBe(false);
+  it('should validate every row and show a report in the import modal', async () => {
     httpMock.expectOne(req => req.url === '/api/expenses/')
-      .flush({ total: 3, limit: 100, offset: 0, items: items(3) });
+      .flush({ total: 1, limit: 100, offset: 0, items: items(1) });
+
+    const csv = 'date_time,category,qty,notes\n'
+      + '2026-11-08 10:00:00,Food,-12,"coffee, ""special"""\n'
+      + '2026-11-09 10:00:00,New Category,-5,invalid qty below\n'
+      + '2026-02-31,New Category,-5.5,bad date and qty\n';
+    await selectFile('expenses.txt', csv);
+
+    expect(component.importFatalError).toBe('');
+    expect(component.importFileName).toBe('expenses.txt');
+    expect(component.importReport?.totalRows).toBe(3);
+    expect(component.importReport?.validRows).toBe(2);
+    expect(component.importReport?.invalidRows).toBe(1);
+    expect(component.importReport?.errors).toEqual([{
+      row: 4, message: 'Invalid date_time (use YYYY-MM-DD HH:MM:SS or YYYY-MM-DD); Invalid qty (must be a whole number)'
+    }]);
+    expect(component.importRows[0]).toEqual({
+      row: 2, date_time: '2026-11-08 10:00:00', category: 'Food', qty: -12, notes: 'coffee, "special"'
+    });
+    expect(component.importRows[1].category).toBe('New Category');
+  });
+
+  it('should import validated rows in batches of 100 and report new categories', async () => {
+    httpMock.expectOne(req => req.url === '/api/expenses/')
+      .flush({ total: 1, limit: 100, offset: 0, items: items(1) });
+
+    const csv = ['date_time,category,qty,notes']
+      .concat(Array.from({ length: 105 }, (_, i) =>
+        `2026-01-01 10:00:00,${i % 2 ? 'New Category' : 'Food'},-${i + 1},row ${i + 1}`))
+      .join('\n');
+    await selectFile('expenses.csv', csv);
+    expect(component.importRows.length).toBe(105);
+
+    const pending = component.runImport();
+    const batches = httpMock.match(r => r.url === '/api/expenses/import');
+    expect(batches.length).toBe(1);
+    expect((batches[0].request.body as { rows: unknown[] }).rows.length).toBe(100);
+    batches[0].flush({ inserted: 100, createdCategories: ['New Category'], errors: [] });
+
+    for (let i = 0; i < 10 && !component.importReport?.done; i++) await Promise.resolve();
+    const second = httpMock.match(r => r.url === '/api/expenses/import');
+    expect(second.length).toBe(1);
+    expect((second[0].request.body as { rows: unknown[] }).rows.length).toBe(5);
+    second[0].flush({ inserted: 5, createdCategories: [], errors: [] });
+
+    await pending;
+    expect(component.importReport?.imported).toBe(105);
+    expect(component.importReport?.createdCategories).toEqual(['New Category']);
+    expect(component.importReport?.done).toBe(true);
+    expect(component.importing).toBe(false);
+    httpMock.expectOne(req => req.url === '/api/categories/')
+      .flush({ total: 1, limit: 100, offset: 0, items: [{ id: 2, name: 'Food', notes: '', user: 5 }] });
+    httpMock.expectOne(req => req.url === '/api/expenses/')
+      .flush({ total: 106, limit: 100, offset: 0, items: items(5) });
   });
 
   it('should use icon-only edit and delete buttons and show import guidance', () => {

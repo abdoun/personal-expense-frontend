@@ -5,6 +5,7 @@ import { Expense } from './Expense';
 import { AuthService } from './auth.service';
 import { environment } from '../environments/environment';
 import { ListParams, PaginatedResponse, toHttpParams } from './pagination';
+import { ImportExpenseRow, ImportExpensesResponse } from './expenses-import';
 
 @Injectable({
   providedIn: 'root'
@@ -65,6 +66,11 @@ export class ExpensesService {
 
   addExpense(qty: number, category: number, date_time: string, notes: string): Observable<number> {
     return this.http.post<number>(`${this.expensesUrl}add`, { qty, category, date_time, notes });
+  }
+
+  /** Imports a batch of at most 100 expenses with category names as text. */
+  importExpenses(rows: ImportExpenseRow[]): Observable<ImportExpensesResponse> {
+    return this.http.post<ImportExpensesResponse>(`${this.expensesUrl}import`, { rows });
   }
 
   deleteExpense(id: number): Observable<string> {

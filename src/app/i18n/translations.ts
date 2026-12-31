@@ -166,14 +166,64 @@ export const translations: Record<string, Translation> = {
   'Apply': { de: 'Anwenden', ar: 'تطبيق', tr: 'Uygula' },
   'Clear': { de: 'Zurücksetzen', ar: 'مسح', tr: 'Temizle' },
   'Import data': { de: 'Daten importieren', ar: 'استيراد البيانات', tr: 'Verileri içe aktar' },
+  'Import': { de: 'Importieren', ar: 'استيراد', tr: 'İçe aktar' },
+  'Import expenses': { de: 'Ausgaben importieren', ar: 'استيراد المصروفات', tr: 'Giderleri içe aktar' },
   'Importing...': { de: 'Importiere...', ar: 'جارٍ الاستيراد...', tr: 'İçe aktarılıyor...' },
-  'Imported:': { de: 'Importiert:', ar: 'تم الاستيراد:', tr: 'İçe aktarılan:' },
-  'Skipped:': { de: 'Übersprungen:', ar: 'تم التخطي:', tr: 'Atlanan:' },
+  'Importing batch': { de: 'Importiere Stapel', ar: 'جارٍ استيراد الدفعة', tr: 'Toplu içe aktarılıyor' },
+  'Import complete.': { de: 'Import abgeschlossen.', ar: 'اكتمل الاستيراد.', tr: 'İçe aktarma tamamlandı.' },
   'Import failed.': { de: 'Import fehlgeschlagen.', ar: 'فشل الاستيراد.', tr: 'İçe aktarma başarısız.' },
+  'Imported:': { de: 'Importiert:', ar: 'تم الاستيراد:', tr: 'İçe aktarılan:' },
+  'Only .csv or .txt files are allowed.': {
+    de: 'Nur Dateien mit der Endung .csv oder .txt sind erlaubt.',
+    ar: 'الملفات بامتداد .csv أو .txt فقط مسموح بها.',
+    tr: 'Yalnızca .csv veya .txt uzantılı dosyalara izin verilir.'
+  },
+  'Could not read the file.': {
+    de: 'Die Datei konnte nicht gelesen werden.',
+    ar: 'تعذر قراءة الملف.',
+    tr: 'Dosya okunamadı.'
+  },
+  'Choose a CSV or TXT file': {
+    de: 'CSV- oder TXT-Datei auswählen',
+    ar: 'اختر ملف CSV أو TXT',
+    tr: 'CSV veya TXT dosyası seçin'
+  },
+  'Selected file:': { de: 'Ausgewählte Datei:', ar: 'الملف المختار:', tr: 'Seçilen dosya:' },
+  'Total rows': { de: 'Zeilen insgesamt', ar: 'إجمالي الصفوف', tr: 'Toplam satır' },
+  'Valid rows': { de: 'Gültige Zeilen', ar: 'الصفوف الصالحة', tr: 'Geçerli satırlar' },
+  'Invalid rows': { de: 'Ungültige Zeilen', ar: 'الصفوف غير الصالحة', tr: 'Geçersiz satırlar' },
+  'New categories': { de: 'Neue Kategorien', ar: 'فئات جديدة', tr: 'Yeni kategoriler' },
+  'Important: invalid rows were not imported.': {
+    de: 'Wichtig: ungültige Zeilen wurden nicht importiert.',
+    ar: 'مهم: لم تُستورد الصفوف غير الصالحة.',
+    tr: 'Önemli: geçersiz satırlar içe aktarılmadı.'
+  },
+  'Row': { de: 'Zeile', ar: 'الصف', tr: 'Satır' },
+  'Reason': { de: 'Grund', ar: 'السبب', tr: 'Neden' },
   'Import CSV help': {
-    de: 'CSV-Datei mit den Spalten date_time, category, qty und notes importieren (wie die exportierte Datei). Die Kategorie muss einem vorhandenen Kategorienamen oder einer ID entsprechen; ungültige Zeilen werden übersprungen.',
-    ar: 'استيراد ملف CSV بالأعمدة date_time و category و qty و notes (مثل الملف المُصدَّر). يجب أن تطابق الفئة اسم فئة موجودًا أو معرّفها؛ تُتخطى الصفوف غير الصالحة.',
-    tr: 'date_time, category, qty ve notes sütunlarını içeren bir CSV dosyası içe aktarın (dışa aktarılan dosya gibi). Kategori mevcut bir kategori adı veya kimliğiyle eşleşmelidir; geçersiz satırlar atlanır.'
+    de: 'CSV- oder TXT-Datei mit den Spalten date_time, category, qty und notes (Komma oder Semikolon, Kopfzeile erforderlich). Datum als YYYY-MM-DD [HH:MM:SS] oder TT.MM.JJJJ, qty als ganze Zahl. Der category-Wert ist Text: unbekannte Namen werden automatisch als neue Kategorien angelegt. Ungültige Zeilen werden vor dem Import gemeldet und übersprungen.',
+    ar: 'ملف CSV أو TXT بالأعمدة date_time و category و qty و notes (بفاصلة أو فاصلة منقوطة مع سطر عناوين). التاريخ بصيغة YYYY-MM-DD [HH:MM:SS] أو TT.MM.JJJJ و qty عددًا صحيحًا. عمود category نصي: تُضاف الأسماء غير الموجودة تلقائيًا كفئات جديدة. تُعرض الصفوف غير الصالحة قبل الاستيراد وتُتخطى.',
+    tr: 'date_time, category, qty ve notes sütunlarını içeren CSV veya TXT dosyası (virgül veya noktalı virgül, başlık satırı gerekli). Tarih YYYY-MM-DD [HH:MM:SS] veya GG.AA.YYYY, qty tam sayı olmalıdır. category sütunu metindir: bulunmayan adlar otomatik olarak yeni kategori eklenir. Geçersiz satırlar içe aktarmadan önce raporlanır ve atlanır.'
+  },
+  'Invalid date_time (use YYYY-MM-DD HH:MM:SS or YYYY-MM-DD)': {
+    de: 'Ungültiges date_time (YYYY-MM-DD HH:MM:SS oder YYYY-MM-DD)',
+    ar: 'تاريخ/وقت غير صالح (YYYY-MM-DD HH:MM:SS أو YYYY-MM-DD)',
+    tr: 'Geçersiz date_time (YYYY-MM-DD HH:MM:SS veya YYYY-MM-DD)'
+  },
+  'Invalid category (1-100 characters)': {
+    de: 'Ungültige Kategorie (1-100 Zeichen)',
+    ar: 'فئة غير صالحة (1-100 حرف)',
+    tr: 'Geçersiz kategori (1-100 karakter)'
+  },
+  'Invalid qty (must be a whole number)': {
+    de: 'Ungültige Menge (ganze Zahl erforderlich)',
+    ar: 'كمية غير صالحة (يجب أن تكون عددًا صحيحًا)',
+    tr: 'Geçersiz miktar (tam sayı olmalıdır)'
+  },
+  'Notes too long (max 255 characters)': {
+    de: 'Notizen zu lang (max. 255 Zeichen)',
+    ar: 'الملاحظات طويلة جدًا (بحد أقصى 255 حرفًا)',
+    tr: 'Notlar çok uzun (en fazla 255 karakter)'
   },
   'Add': { de: 'Hinzufügen', ar: 'إضافة', tr: 'Ekle' },
   'Edit/Add Expense': { de: 'Ausgabe bearbeiten/hinzufügen', ar: 'تعديل/إضافة مصروف', tr: 'Gider düzenle/ekle' },

@@ -11,6 +11,9 @@ import { Category } from '../Category';
 import { FormGroup, FormControl } from '@angular/forms';
 import { CategoriesService } from '../categories.service';
 import { ListParams } from '../pagination';
+import {
+  IMPORT_BATCH_SIZE, ImportExpenseRow, ImportRowError, parseExpenseImport
+} from '../expenses-import';
 
 //import { $ } from 'protractor';
 // This lets me use jquery
@@ -47,8 +50,20 @@ export class ExpensesComponent implements OnInit, OnDestroy {
   exporting: boolean = false;
   importing: boolean = false;
   deletingId: number | null = null;
-  importSummary: { imported: number; skipped: number } | null = null;
-  importFailed = false;
+  importFileName = '';
+  importFatalError = '';
+  importRows: ImportExpenseRow[] = [];
+  importReport: {
+    totalRows: number;
+    validRows: number;
+    invalidRows: number;
+    imported: number;
+    errors: ImportRowError[];
+    createdCategories: string[];
+    done: boolean;
+  } | null = null;
+  importBatchNo = 0;
+  importBatchCount = 0;
   filtersOpen = true;
 
   // Values match the backend's allow-listed filter/sort parameter names.
@@ -252,106 +267,85 @@ export class ExpensesComponent implements OnInit, OnDestroy {
     }
   }
 
-  /** Imports expenses from a CSV file in the same format produced by exportData(). */
-  async importData(event: Event): Promise<void> {
+  /** Reads and validates the selected .csv/.txt file; the report stays in the modal. */
+  onImportFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     input.value = '';
+    this.importRows = [];
+    this.importReport = null;
+    this.importFatalError = '';
+    this.importBatchNo = 0;
+    this.importBatchCount = 0;
+    this.importFileName = file?.name ?? '';
     if (!file) return;
 
+    if (!/\.(csv|txt)$/i.test(file.name)) {
+      this.importFatalError = 'Only .csv or .txt files are allowed.';
+      return;
+    }
+
+    file.text().then(text => {
+      const parsed = parseExpenseImport(text);
+      if (parsed.fatalError) {
+        this.importFatalError = parsed.fatalError;
+        return;
+      }
+      this.importRows = parsed.rows;
+      this.importReport = {
+        totalRows: parsed.totalRows,
+        validRows: parsed.rows.length,
+        invalidRows: parsed.errors.length,
+        imported: 0,
+        errors: [...parsed.errors],
+        createdCategories: [],
+        done: false
+      };
+    }).catch(() => {
+      this.importFatalError = 'Could not read the file.';
+    });
+  }
+
+  /** Sends validated rows in batches of 100; the backend creates missing categories. */
+  async runImport(): Promise<void> {
+    if (!this.importRows.length || !this.importReport || this.importing) return;
     this.importing = true;
-    this.importSummary = null;
-    this.importFailed = false;
+    this.importFatalError = '';
+    this.importBatchCount = Math.ceil(this.importRows.length / IMPORT_BATCH_SIZE);
+    const created = new Set<string>(this.importReport.createdCategories);
+    const errors: ImportRowError[] = [...this.importReport.errors];
+    let imported = 0;
+
     try {
-      const text = await file.text();
-      this.importSummary = await this.importCsv(text);
+      for (let i = 0; i < this.importRows.length; i += IMPORT_BATCH_SIZE) {
+        this.importBatchNo = Math.floor(i / IMPORT_BATCH_SIZE) + 1;
+        const batch = this.importRows.slice(i, i + IMPORT_BATCH_SIZE);
+        const result = await firstValueFrom(this.expensesService.importExpenses(batch));
+        imported += result.inserted || 0;
+        for (const name of result.createdCategories || []) created.add(name);
+        errors.push(...(result.errors || []));
+      }
+      this.importReport = {
+        ...this.importReport,
+        imported,
+        errors,
+        createdCategories: Array.from(created),
+        done: true
+      };
+      this.getCategories();
       this.loadExpenses();
     } catch {
-      this.importFailed = true;
+      this.importFatalError = 'Import failed.';
+      this.importReport = {
+        ...this.importReport,
+        imported,
+        errors,
+        createdCategories: Array.from(created),
+        done: false
+      };
     } finally {
       this.importing = false;
     }
-  }
-
-  private async importCsv(text: string): Promise<{ imported: number; skipped: number }> {
-    const rows = this.parseCsv(text);
-    if (!rows.length) return { imported: 0, skipped: 0 };
-
-    const header = rows[0].map(cell => cell.trim().toLowerCase());
-    const hasHeader = header.includes('qty') && header.includes('category');
-    const column = (name: string, fallback: number): number => {
-      const index = hasHeader ? header.indexOf(name) : -1;
-      return index >= 0 ? index : fallback;
-    };
-    const dateCol = column('date_time', 1);
-    const categoryCol = column('category', 2);
-    const qtyCol = column('qty', 3);
-    const notesCol = column('notes', 4);
-
-    let imported = 0;
-    let skipped = 0;
-    for (const row of rows.slice(hasHeader ? 1 : 0)) {
-      const categoryText = (row[categoryCol] ?? '').trim();
-      const qtyText = (row[qtyCol] ?? '').trim();
-      const dateTime = (row[dateCol] ?? '').trim();
-      const notes = row[notesCol] ?? '';
-      const category = this.categories.find(c =>
-        (c.name || '').toLowerCase() === categoryText.toLowerCase() || String(c.id) === categoryText
-      );
-      const qty = Number(qtyText);
-      if (!category || qtyText === '' || !Number.isFinite(qty) || !dateTime) {
-        skipped++;
-        continue;
-      }
-      try {
-        await firstValueFrom(this.expensesService.addExpense(qty, category.id, dateTime, notes));
-        imported++;
-      } catch {
-        skipped++;
-      }
-    }
-    return { imported, skipped };
-  }
-
-  /** Parses RFC 4180 style CSV, including quoted commas, escaped quotes and CRLF. */
-  private parseCsv(text: string): string[][] {
-    const input = text.replace(/^\uFEFF/, '');
-    const rows: string[][] = [];
-    let row: string[] = [];
-    let field = '';
-    let inQuotes = false;
-
-    for (let i = 0; i < input.length; i++) {
-      const ch = input[i];
-      if (inQuotes) {
-        if (ch === '"') {
-          if (input[i + 1] === '"') {
-            field += '"';
-            i++;
-          } else {
-            inQuotes = false;
-          }
-        } else {
-          field += ch;
-        }
-      } else if (ch === '"') {
-        inQuotes = true;
-      } else if (ch === ',') {
-        row.push(field);
-        field = '';
-      } else if (ch === '\n' || ch === '\r') {
-        if (ch === '\r' && input[i + 1] === '\n') i++;
-        row.push(field);
-        field = '';
-        if (row.some(cell => cell.trim() !== '')) rows.push(row);
-        row = [];
-      } else {
-        field += ch;
-      }
-    }
-    row.push(field);
-    if (row.some(cell => cell.trim() !== '')) rows.push(row);
-    return rows;
   }
 
   getCategories(): void {

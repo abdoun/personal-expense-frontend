@@ -10,20 +10,10 @@
     {{ (exporting ? 'Exporting...' : 'Export data') | translate }}
   </button>
   <button type="button" class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1"
-          (click)="importFile.click()" [disabled]="importing"
-          [attr.title]="'Import CSV help' | translate">
+          data-bs-toggle="modal" data-bs-target="#ModalImport">
     <app-icon name="upload" [size]="14"></app-icon>
-    {{ (importing ? 'Importing...' : 'Import data') | translate }}
+    {{ 'Import data' | translate }}
   </button>
-  <input #importFile type="file" accept=".csv,text/csv" class="d-none" (change)="importData($event)">
-</div>
-<p class="text-muted small mb-3">{{ 'Import CSV help' | translate }}</p>
-<div *ngIf="importSummary || importFailed" class="alert py-2 small"
-     [ngClass]="importFailed ? 'alert-danger' : (importSummary?.imported ? 'alert-success' : 'alert-warning')">
-  <ng-container *ngIf="importFailed">{{ 'Import failed.' | translate }}</ng-container>
-  <ng-container *ngIf="importSummary">
-    {{ 'Imported:' | translate }} {{importSummary.imported}} · {{ 'Skipped:' | translate }} {{importSummary.skipped}}
-  </ng-container>
 </div>
 
 <form class="row g-2 mb-3 align-items-end" [formGroup]="filterForm" (ngSubmit)="applyFilters()" *ngIf="filtersOpen">
@@ -179,6 +169,80 @@
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'Close' | translate }}</button>
         <button (click)='refresh()' type="button" class="btn btn-primary">{{ 'Close and Refresh' | translate }}</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Import modal -->
+<div class="modal fade" id="ModalImport" tabindex="-1" role="dialog" aria-labelledby="ModalImportTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="ModalImportTitle">{{ 'Import expenses' | translate }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted small">{{ 'Import CSV help' | translate }}</p>
+        <label for="importFile" class="form-label">{{ 'Choose a CSV or TXT file' | translate }}</label>
+        <input id="importFile" type="file" accept=".csv,.txt,text/csv,text/plain"
+               class="form-control form-control-sm" (change)="onImportFileSelected($event)">
+        <div *ngIf="importFileName" class="form-text">{{ 'Selected file:' | translate }} {{importFileName}}</div>
+
+        <div *ngIf="importFatalError" class="alert alert-danger mt-3 mb-0 py-2 small" role="alert">
+          {{ importFatalError | translate }}
+        </div>
+
+        <div *ngIf="importReport" class="mt-3">
+          <div class="d-flex flex-wrap gap-2 mb-2 small">
+            <span class="badge bg-secondary">{{ 'Total rows' | translate }}: {{importReport.totalRows}}</span>
+            <span class="badge bg-primary">{{ 'Valid rows' | translate }}: {{importReport.validRows}}</span>
+            <span class="badge" [ngClass]="importReport.invalidRows ? 'bg-danger' : 'bg-success'">
+              {{ 'Invalid rows' | translate }}: {{importReport.invalidRows}}
+            </span>
+            <span *ngIf="importReport.done" class="badge bg-success">{{ 'Imported:' | translate }} {{importReport.imported}}</span>
+          </div>
+
+          <div *ngIf="importing" class="alert alert-info py-2 small mb-2">
+            {{ 'Importing batch' | translate }} {{importBatchNo}} / {{importBatchCount}}...
+          </div>
+          <div *ngIf="importReport.done && !importFatalError" class="alert py-2 small mb-2"
+               [ngClass]="importReport.invalidRows ? 'alert-warning' : 'alert-success'">
+            {{ 'Import complete.' | translate }}
+          </div>
+
+          <div *ngIf="importReport.createdCategories.length" class="small mb-2">
+            <strong>{{ 'New categories' | translate }}:</strong> {{ importReport.createdCategories.join(', ') }}
+          </div>
+
+          <div *ngIf="importReport.errors.length" class="border rounded p-2 small">
+            <p class="fw-semibold text-danger mb-2">{{ 'Important: invalid rows were not imported.' | translate }}</p>
+            <div class="table-responsive" style="max-height: 220px; overflow-y: auto;">
+              <table class="table table-sm table-bordered mb-0">
+                <thead>
+                  <tr>
+                    <th>{{ 'Row' | translate }}</th>
+                    <th>{{ 'Reason' | translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let err of importReport.errors">
+                    <td>{{err.row}}</td>
+                    <td>{{err.message | translate}}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'Close' | translate }}</button>
+        <button type="button" class="btn btn-primary" (click)="runImport()"
+                [disabled]="!importRows.length || importing || !!importReport?.done">
+          {{ (importing ? 'Importing...' : 'Import') | translate }}
+        </button>
+        <button type="button" class="btn btn-outline-primary" (click)="refresh()">{{ 'Close and Refresh' | translate }}</button>
       </div>
     </div>
   </div>
