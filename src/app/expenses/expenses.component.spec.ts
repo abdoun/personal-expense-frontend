@@ -280,6 +280,26 @@ describe('ExpensesComponent', () => {
       .toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
+  it('should show first three, ellipsis, and last three page numbers', () => {
+    httpMock.expectOne(req => req.url === '/api/expenses/')
+      .flush({ total: 2000, limit: 100, offset: 0, items: items(5) });
+
+    expect(component.pages).toBe(20);
+    expect(component.pageItems).toEqual([1, 2, 3, 'ellipsis', 18, 19, 20]);
+
+    component.pages = 6;
+    expect(component.pageItems).toEqual([1, 2, 3, 4, 5, 6]);
+
+    component.pages = 1;
+    expect(component.pageItems).toEqual([1]);
+
+    fixture.detectChanges();
+    const links = Array.from((fixture.nativeElement as HTMLElement)
+      .querySelectorAll('nav[aria-label="Expense pages"] .page-link'))
+      .map(el => el.textContent?.trim());
+    expect(links).toEqual(['Previous', '1', 'Next']);
+  });
+
   it('should filter by category on the general expenses list', () => {
     httpMock.expectOne(req => req.url === '/api/expenses/')
       .flush({ total: 12, limit: 5, offset: 0, items: items(5) });

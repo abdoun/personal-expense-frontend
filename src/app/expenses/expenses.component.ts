@@ -210,6 +210,18 @@ export class ExpensesComponent implements OnInit, OnDestroy {
     return queryParams;
   }
 
+  /** First 3 pages, an ellipsis, and the last 3 pages (1-based page numbers). */
+  get pageItems(): (number | 'ellipsis')[] {
+    const total = Math.max(1, this.pages);
+    if (total <= 6) {
+      return Array.from({ length: total }, (_, i) => i + 1);
+    }
+    const first = [1, 2, 3];
+    const last: number[] = [];
+    for (let p = Math.max(total - 2, 4); p <= total; p++) last.push(p);
+    return [...first, 'ellipsis', ...last];
+  }
+
   navigateToPage(pageNo: number): void {
     this.router.navigate(this.routeCommands(pageNo), { queryParams: this.currentQueryParams() });
   }
