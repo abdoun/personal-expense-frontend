@@ -26,7 +26,7 @@
     <div class="col-md-3">
       <div class="card">
         <div class="card-body">
-          <h5 class="card-title">{{ 'Total expenses' | translate }} <small class="text-muted">({{ (selectedMonth === 'all' ? 'All months' : selectedMonth) | translate }})</small></h5>
+          <h5 class="card-title">{{ 'Total expenses' | translate }} <small class="text-muted">({{ (selectedMonth === 'all' ? 'All months' : selectedMonthLabel) | translate }})</small></h5>
           <p class="card-text fs-4">{{totalCount}}</p>
         </div>
       </div>
@@ -34,7 +34,7 @@
     <div class="col-md-3">
       <div class="card">
         <div class="card-body">
-          <h5 class="card-title">{{ 'Total amount' | translate }} <small class="text-muted">({{ (selectedMonth === 'all' ? 'All months' : selectedMonth) | translate }})</small></h5>
+          <h5 class="card-title">{{ 'Total amount' | translate }} <small class="text-muted">({{ (selectedMonth === 'all' ? 'All months' : selectedMonthLabel) | translate }})</small></h5>
           <p class="card-text fs-4" [ngClass]="amountClass(totalAmount)">{{totalAmount}}</p>
         </div>
       </div>

@@ -24,6 +24,14 @@
       <option *ngFor="let c of categories" [value]="c.id">{{c.name}}</option>
     </select>
   </div>
+  <div class="col-md-2">
+    <label for="type" class="form-label">{{ 'Type' | translate }}</label>
+    <select id="type" class="form-select form-select-sm" formControlName="type" (change)="applyFilters()">
+      <option value="">{{ 'All types' | translate }}</option>
+      <option value="income">{{ 'Income' | translate }}</option>
+      <option value="outcome">{{ 'Outcome' | translate }}</option>
+    </select>
+  </div>
   <div class="col-md-3">
     <label for="notes_like" class="form-label">{{ 'Notes contains' | translate }}</label>
     <input id="notes_like" type="text" class="form-control form-control-sm" formControlName="notes_like" [placeholder]="'Search notes' | translate">

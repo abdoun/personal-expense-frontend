@@ -64,7 +64,8 @@ export class ReportsComponent implements OnInit, OnDestroy {
   selectedYear = 'all';
   availableYears: string[] = [];
   selectedMonth = 'all';
-  availableMonths: string[] = [];
+  availableMonths: string[] = Array.from({ length: 12 }, (_, i) => String(i + 1));
+  private yearInitialized = false;
 
   // Calendar / sheet use a concrete month (selectedMonth or latest available)
   displayMonth = '';
@@ -122,9 +123,16 @@ export class ReportsComponent implements OnInit, OnDestroy {
     }
   }
 
+  get selectedMonthLabel(): string {
+    if (this.selectedMonth === 'all') return 'all';
+    const month = this.selectedMonth.padStart(2, '0');
+    return this.selectedYear === 'all' ? month : `${this.selectedYear}-${month}`;
+  }
+
   onYearChange(value: string): void {
     this.selectedYear = value;
     this.selectedMonth = 'all';
+    this.yearInitialized = true;
     this.buildReports();
     setTimeout(() => this.drawCharts(), 0);
   }
@@ -142,25 +150,40 @@ export class ReportsComponent implements OnInit, OnDestroy {
       if (y !== this.i18n.t('Unknown')) allYears.add(y);
     }
     this.availableYears = Array.from(allYears).sort().reverse();
+    if (!this.yearInitialized) {
+      const now = new Date();
+      this.selectedYear = String(now.getFullYear());
+      this.selectedMonth = String(now.getMonth() + 1);
+      this.yearInitialized = true;
+    }
 
     const yearScoped = this.selectedYear === 'all'
       ? this.expenses
       : this.expenses.filter(e => this.formatYear(new Date(e.date_time)) === this.selectedYear);
 
-    const allMonths = new Set<string>();
-    for (const expense of yearScoped) {
-      const month = this.formatMonth(new Date(expense.date_time));
-      if (month !== this.i18n.t('Unknown')) allMonths.add(month);
-    }
-    this.availableMonths = Array.from(allMonths).sort().reverse();
+    const monthKeys = Array.from(new Set(
+      yearScoped.map(e => this.formatMonth(new Date(e.date_time)))
+        .filter(m => m !== this.i18n.t('Unknown'))
+    )).sort();
     if (this.selectedMonth !== 'all' && !this.availableMonths.includes(this.selectedMonth)) {
       this.selectedMonth = 'all';
     }
-    this.displayMonth = this.selectedMonth !== 'all' ? this.selectedMonth : (this.availableMonths[0] || '');
+    if (this.selectedMonth !== 'all') {
+      const year = this.selectedYear === 'all'
+        ? (monthKeys[monthKeys.length - 1]?.slice(0, 4) || String(new Date().getFullYear()))
+        : this.selectedYear;
+      this.displayMonth = `${year}-${this.selectedMonth.padStart(2, '0')}`;
+    } else {
+      this.displayMonth = monthKeys[monthKeys.length - 1] || '';
+    }
 
-    const filtered = this.selectedMonth === 'all'
+    const monthNumber = this.selectedMonth === 'all' ? null : Number(this.selectedMonth);
+    const filtered = monthNumber === null
       ? yearScoped
-      : yearScoped.filter(e => this.formatMonth(new Date(e.date_time)) === this.selectedMonth);
+      : yearScoped.filter(e => new Date(e.date_time).getMonth() + 1 === monthNumber);
+
+    // "All years" limits month-based reports to the 12 most recent months.
+    const reportMonths = new Set(this.selectedYear === 'all' ? monthKeys.slice(-12) : monthKeys);
 
     this.totalCount = filtered.length;
     this.totalAmount = filtered.reduce((sum, e) => sum + Number(e.qty || 0), 0);
@@ -191,11 +214,13 @@ export class ReportsComponent implements OnInit, OnDestroy {
       this.add(byCat, this.categoryName(expense.category), amount);
       this.add(byDay, this.formatDay(date), amount);
     }
-    // Month summary follows selected year; year summary always shows full picture.
+    // Month summary follows selected year (last 12 months when viewing all years);
+    // year summary always shows the full picture.
     for (const expense of yearScoped) {
       const amount = Number(expense.qty || 0);
       const date = new Date(expense.date_time);
-      this.add(byMonth, this.formatMonth(date), amount);
+      const month = this.formatMonth(date);
+      if (reportMonths.has(month)) this.add(byMonth, month, amount);
     }
     for (const expense of this.expenses) {
       const amount = Number(expense.qty || 0);
@@ -214,7 +239,7 @@ export class ReportsComponent implements OnInit, OnDestroy {
     const monthCatMap = new Map<string, Map<string, number>>();
     for (const expense of yearScoped) {
       const month = this.formatMonth(new Date(expense.date_time));
-      if (month === this.i18n.t('Unknown')) continue;
+      if (!reportMonths.has(month)) continue;
       const cat = this.categoryName(expense.category);
       if (!monthCatMap.has(month)) monthCatMap.set(month, new Map<string, number>());
       const m = monthCatMap.get(month)!;

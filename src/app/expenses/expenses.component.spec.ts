@@ -86,6 +86,11 @@ describe('ExpensesComponent', () => {
     expect(request.request.params.get('offset')).toBe('0');
     expect(request.request.params.get('sort')).toBe('date_time');
     expect(request.request.params.get('order')).toBe('desc');
+    const now = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const month = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
+    expect(request.request.params.get('date_from')).toBe(`${month}-01`);
+    expect(request.request.params.get('date_to')).toBe(`${month}-${pad(new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate())}`);
     request.flush({ total: 12, limit: 100, offset: 0, items: items(5) });
 
     expect(component.count).toBe(12);
@@ -156,7 +161,7 @@ describe('ExpensesComponent', () => {
 
     const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
     component.filterForm.setValue({
-      category: '', date_from: '', date_to: '',
+      category: '', type: '', date_from: '', date_to: '',
       notes_like: 'coffee', sort: 'qty', order: 'asc'
     });
 
@@ -308,6 +313,37 @@ describe('ExpensesComponent', () => {
     component.filterForm.patchValue({ category: '2' });
     component.applyFilters();
 
-    expect(navigate).toHaveBeenCalledWith(['/expenses', 0], { queryParams: { category: '2' } });
+    const now = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const month = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
+    expect(navigate).toHaveBeenCalledWith(['/expenses', 0], {
+      queryParams: {
+        category: '2',
+        date_from: `${month}-01`,
+        date_to: `${month}-${pad(new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate())}`
+      }
+    });
+  });
+
+  it('should filter income and outcome by positive/negative quantity', () => {
+    httpMock.expectOne(req => req.url === '/api/expenses/')
+      .flush({ total: 12, limit: 5, offset: 0, items: items(5) });
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+    component.filterForm.patchValue({ type: 'income', date_from: '', date_to: '' });
+    component.applyFilters();
+    expect(navigate).toHaveBeenCalledWith(['/expenses', 0], { queryParams: { type: 'income' } });
+
+    queryParams.next(convertToParamMap({ type: 'income' }));
+    const income = httpMock.expectOne(req => req.url === '/api/expenses/');
+    expect(income.request.params.get('qty_min')).toBe('1');
+    expect(income.request.params.get('qty_max')).toBeNull();
+    income.flush({ total: 2, limit: 100, offset: 0, items: items(2) });
+
+    queryParams.next(convertToParamMap({ type: 'outcome' }));
+    const outcome = httpMock.expectOne(req => req.url === '/api/expenses/');
+    expect(outcome.request.params.get('qty_max')).toBe('-1');
+    expect(outcome.request.params.get('qty_min')).toBeNull();
+    outcome.flush({ total: 10, limit: 100, offset: 0, items: items(5) });
   });
 });

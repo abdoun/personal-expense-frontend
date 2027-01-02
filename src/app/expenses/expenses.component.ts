@@ -69,6 +69,7 @@ export class ExpensesComponent implements OnInit, OnDestroy {
   // Values match the backend's allow-listed filter/sort parameter names.
   filterForm = new FormGroup({
     category: new FormControl(''),
+    type: new FormControl(''),
     date_from: new FormControl(''),
     date_to: new FormControl(''),
     notes_like: new FormControl(''),
@@ -78,6 +79,7 @@ export class ExpensesComponent implements OnInit, OnDestroy {
 
   private routeSub = new Subscription();
   private loadToken = 0;
+  private useDefaultMonth = true;
 
   constructor(private route: ActivatedRoute,
     private router: Router,
@@ -128,14 +130,30 @@ export class ExpensesComponent implements OnInit, OnDestroy {
   }
 
   private syncFilterForm(queryParams: ParamMap): void {
+    const hasDateFilter = queryParams.has('date_from') || queryParams.has('date_to');
+    const range = this.useDefaultMonth && !hasDateFilter ? this.currentMonthRange() : null;
     this.filterForm.setValue({
       category: queryParams.get('category') ?? '',
-      date_from: queryParams.get('date_from') ?? '',
-      date_to: queryParams.get('date_to') ?? '',
+      type: queryParams.get('type') ?? '',
+      date_from: queryParams.get('date_from') ?? range?.from ?? '',
+      date_to: queryParams.get('date_to') ?? range?.to ?? '',
       notes_like: queryParams.get('notes_like') ?? '',
       sort: queryParams.get('sort') ?? 'date_time',
       order: queryParams.get('order') ?? 'desc'
     });
+  }
+
+  /** Defaults the expenses view to the current calendar month. */
+  private currentMonthRange(): { from: string; to: string } {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const lastDay = new Date(year, month + 1, 0).getDate();
+    return {
+      from: `${year}-${pad(month + 1)}-01`,
+      to: `${year}-${pad(month + 1)}-${pad(lastDay)}`
+    };
   }
 
   private listParams(): ListParams {
@@ -148,6 +166,9 @@ export class ExpensesComponent implements OnInit, OnDestroy {
       // Category is scoped by the route on /expenses/category/:id; otherwise
       // allow filtering by category on the general list.
       category: this.categoryId ? null : (value.category || null),
+      // Positive qty is income, negative qty is outcome (zero is neither).
+      qty_min: value.type === 'income' ? 1 : null,
+      qty_max: value.type === 'outcome' ? -1 : null,
       date_from: value.date_from || null,
       date_to: value.date_to || null,
       notes_like: value.notes_like || null
@@ -196,6 +217,9 @@ export class ExpensesComponent implements OnInit, OnDestroy {
     if (!this.categoryId && value.category) {
       queryParams['category'] = value.category;
     }
+    if (value.type) {
+      queryParams['type'] = value.type;
+    }
     for (const key of ['date_from', 'date_to', 'notes_like']) {
       if (value[key]) {
         queryParams[key] = value[key];
@@ -232,8 +256,9 @@ export class ExpensesComponent implements OnInit, OnDestroy {
   }
 
   clearFilters(): void {
+    this.useDefaultMonth = false;
     this.filterForm.reset({
-      category: '', date_from: '', date_to: '', notes_like: '',
+      category: '', type: '', date_from: '', date_to: '', notes_like: '',
       sort: 'date_time', order: 'desc'
     });
     this.router.navigate(this.routeCommands(0), { queryParams: {} });

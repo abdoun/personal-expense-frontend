@@ -66,8 +66,11 @@ export class CalendarComponent implements OnInit, OnDestroy {
         const m = this.formatMonth(new Date(e.date_time));
         if (m !== this.i18n.t('Unknown')) months.add(m);
       }
+      const now = new Date();
+      const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      months.add(currentMonth);
       this.availableMonths = Array.from(months).sort().reverse();
-      this.selectedMonth = this.availableMonths[0] || '';
+      this.selectedMonth = currentMonth;
       this.build();
     } catch {
       this.error = this.i18n.t('Could not load report data.');
