@@ -4,16 +4,16 @@
 <div class="row mb-3">
   <div class="col-md-3">
     <label for="yearFilter" class="form-label">{{ 'Year filter' | translate }}</label>
-    <select id="yearFilter" class="form-select form-select-sm" [value]="selectedYear" (change)="onYearChange($any($event.target).value)">
-      <option value="all">{{ 'All years' | translate }}</option>
-      <option *ngFor="let y of availableYears" [value]="y">{{y}}</option>
+    <select id="yearFilter" class="form-select form-select-sm" (change)="onYearChange($any($event.target).value)">
+      <option value="all" [selected]="selectedYear === 'all'">{{ 'All years' | translate }}</option>
+      <option *ngFor="let y of availableYears" [value]="y" [selected]="y === selectedYear">{{y}}</option>
     </select>
   </div>
   <div class="col-md-3">
     <label for="monthFilter" class="form-label">{{ 'Month filter' | translate }}</label>
-    <select id="monthFilter" class="form-select form-select-sm" [value]="selectedMonth" (change)="onMonthChange($any($event.target).value)">
-      <option value="all">{{ 'All months' | translate }}</option>
-      <option *ngFor="let m of availableMonths" [value]="m">{{m}}</option>
+    <select id="monthFilter" class="form-select form-select-sm" (change)="onMonthChange($any($event.target).value)">
+      <option value="all" [selected]="selectedMonth === 'all'">{{ 'All months' | translate }}</option>
+      <option *ngFor="let m of availableMonths" [value]="m" [selected]="m === selectedMonth">{{m}}</option>
     </select>
   </div>
 </div>

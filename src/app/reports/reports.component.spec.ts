@@ -48,6 +48,7 @@ describe('ReportsComponent', () => {
     });
     await new Promise(resolve => setTimeout(resolve, 0));
     await new Promise(resolve => setTimeout(resolve, 0));
+    fixture.detectChanges();
   }
 
   it('should create', () => {
@@ -62,6 +63,9 @@ describe('ReportsComponent', () => {
 
     expect(component.selectedYear).toBe(currentYear);
     expect(component.selectedMonth).toBe(currentMonth);
+    const root = fixture.nativeElement as HTMLElement;
+    expect((root.querySelector('#yearFilter') as HTMLSelectElement).value).toBe(currentYear);
+    expect((root.querySelector('#monthFilter') as HTMLSelectElement).value).toBe(currentMonth);
     expect(component.availableMonths).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12']);
     expect(component.totalCount).toBe(1);
     expect(component.totalAmount).toBe(-10);

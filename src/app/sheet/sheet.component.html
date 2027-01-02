@@ -3,8 +3,8 @@
 <div class="row mb-3">
   <div class="col-md-4">
     <label for="monthFilter" class="form-label">{{ 'Select month' | translate }}</label>
-    <select id="monthFilter" class="form-select form-select-sm" [value]="selectedMonth" (change)="onMonthChange($any($event.target).value)">
-      <option *ngFor="let m of availableMonths" [value]="m">{{m}}</option>
+    <select id="monthFilter" class="form-select form-select-sm" (change)="onMonthChange($any($event.target).value)">
+      <option *ngFor="let m of availableMonths" [value]="m" [selected]="m === selectedMonth">{{m}}</option>
     </select>
   </div>
 </div>
